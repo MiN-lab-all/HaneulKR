@@ -4,6 +4,7 @@
 <p align="center">테라리아 모드 자동 번역 · Offline mod translation for tModLoader · 泰拉瑞亚模组离线翻译</p>
 
 <p align="center">
+  <b><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350">Steam 창작마당 · Workshop · 创意工坊</a></b> &nbsp;·&nbsp;
   <b><a href="https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod">HaneulKR.tmod ↓</a></b> &nbsp;·&nbsp;
   <a href="https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.6.3">v0.6.3</a> &nbsp;·&nbsp;
   <a href="https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR-0.6.3-source.zip">Full source + models</a>
@@ -15,7 +16,7 @@
 
 하늘은 모드의 영문 아이템 이름, 툴팁, 대사, 설정을 내 컴퓨터에서 번역합니다. **설치 파일 하나에 번역 모델이 들어 있습니다.** 별도 프로그램이나 API 키, 번역 요금이 필요 없습니다.
 
-1. [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod) 파일을 받으세요. 용량은 약 600 MB입니다. 창작마당에서 이미 구독했다면 한 가지 방법으로만 설치하세요.
+1. [Steam 창작마당에서 하늘을 구독](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350)하거나 [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod)를 직접 받으세요. 용량은 약 600 MB입니다. 한 가지 방법으로만 설치하세요. 창작마당에서 구독했다면 3단계로 넘어가세요.
 2. tModLoader에서 **Workshop → Manage Mods → Open Mods Folder**를 열고 받은 파일을 넣으세요.
 3. 게임 언어를 **English**로 설정하세요. 하늘을 활성화하고 모드를 다시 불러오면 기본으로 한국어 번역이 시작됩니다.
 4. 다른 언어를 쓰려면 **Mod Configuration → Haneul → Target language**에서 선택하고 모드를 다시 불러오세요.
@@ -36,7 +37,7 @@
 
 Haneul translates English item names, tooltips, dialogue and settings from your mods on your computer. One client-side download includes the models. No extra software, API key or translation fees are required.
 
-1. Download [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod) (about 600 MB). Use only one installation method if you also subscribe on Steam.
+1. [Subscribe on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) or download [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod) (about 600 MB). Choose one method. Workshop subscribers can skip to step 3.
 2. In tModLoader, go to **Workshop → Manage Mods → Open Mods Folder** and place the file there.
 3. Set the game language to **English**, enable Haneul and reload mods. The default target is Korean.
 4. For another language, change **Mod Configuration → Haneul → Target language** and reload mods.
@@ -49,7 +50,7 @@ Haneul focuses on mod localization entries. Base game text is outside its scope.
 
 Haneul 在本机翻译模组中的英文物品名称、提示、对话和设置。客户端只需安装一个文件，内含翻译模型，无需额外软件或 API 密钥，也不收取翻译费用。
 
-1. 下载 [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod)（约 600 MB）。如果已在创意工坊订阅，请勿重复安装。
+1. [在 Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350)或直接下载 [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod)（约 600 MB）。两种方式任选其一。已订阅的玩家请直接跳到第 3 步。
 2. 在 tModLoader 中打开 **Workshop → Manage Mods → Open Mods Folder**，将文件放入该文件夹。
 3. 将游戏语言设为 **English**，启用 Haneul 并重新加载模组。
 4. 默认目标语言为韩语。请在 **Mod Configuration → Haneul → Target language** 中选择 **简体中文 (Chinese)**，然后重新加载模组。

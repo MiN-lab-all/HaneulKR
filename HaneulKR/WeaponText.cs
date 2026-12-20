@@ -30,7 +30,8 @@ internal static class WeaponText {
     static string Shoot(string obj,string verb) {
         var m=Missile.Match(obj); if(!m.Success)return null;
         string adj=m.Groups["adj"].Value.ToLowerInvariant() switch {"fiery" or "flaming"=>"화염 ","powerful"=>"강력한 ","large"=>"커다란 ","explosive"=>"폭발성 ","homing" or "heat-seeking"=>"유도 ","piercing"=>"관통 ","charged"=>"충전된 ","concentrated"=>"응축된 ","giant" or "massive"=>"거대한 ","small"=>"작은 ","magic"=>"마법 ","holy"=>"신성한 ","burning" or "blazing"=>"불타는 ","frozen"=>"얼어붙은 ","lightning"=>"번개 ","heat"=>"고열 ","rapid"=>"고속 ","bright"=>"눈부신 ","energy"=>"에너지 ","water"=>"물 ","crystal"=>"수정 ","poisoned"=>"독 ","cursed"=>"저주받은 ","golden"=>"황금 ","shadow"=>"그림자 ","spectral"=>"유령 ","electric"=>"전기 ",_=>""};
-        var thing=adj+Obj(m.Groups["noun"].Value);
+        var noun=Obj(m.Groups["noun"].Value);
+        var thing=noun=="고열 광선" && adj=="응축된 "?noun:adj+noun;
         string end=thing.EndsWith("폭발")?"일으킵니다":verb.StartsWith("throw",StringComparison.OrdinalIgnoreCase)?"던집니다":verb.StartsWith("creat",StringComparison.OrdinalIgnoreCase)?"생성합니다":thing.EndsWith("번개")?"떨어뜨립니다":"발사합니다";
         return thing+Part(thing,"을 ","를 ")+end;
     }
@@ -47,6 +48,11 @@ internal static class WeaponText {
     }
     static readonly Regex Status=new(@"^(?<who>attacks|melee attacks|magic attacks|ranged attacks|rogue attacks|summon attacks|hits|critical strikes|your attacks|this weapon|your projectiles|projectiles)? ?(?:(?:have|has) (?:a )?(?<chance>(?:[0-9.]+|\{[0-9]+\})%) chance to )?inflicts? (?<eff>.+?)(?: for (?<a>[0-9.]+|\{\d+\}) seconds?)?(?: (?<cond>on hit|on critical hit|when used|on enemies|upon hitting enemies|on critical strikes?))?(?: for (?<b>[0-9.]+|\{\d+\}) seconds?)?(?: (?<charge>when fully charged|at full charge|while charging))?$",O);
     static string Parse(string s){
+        var precondition=Patterns.Match(s,@"^(?<when>while charging|while firing|while fully charged|at full charge|when fully charged|once fully charged|until fully charged|before fully charged|unless fully charged),? (?<body>(?:(?:it|you|this weapon|the weapon) )?(?:is |are |becomes? )?(?:cannot|can't|can no longer|unable to) [A-Za-z ]+)$",O);
+        if(precondition.Success){
+            string reordered=precondition.Groups["body"].Value+" "+precondition.Groups["when"].Value;
+            if(Unable.IsMatch(reordered))s=reordered;
+        }
         if(s.Contains("inflict",StringComparison.OrdinalIgnoreCase)){
             var f=Status.Match(s);
             if(f.Success && StatTemplates.Terms(f.Groups["eff"].Value.Trim('\'','"'),true) is string effect && !(f.Groups["a"].Success&&f.Groups["b"].Success)){

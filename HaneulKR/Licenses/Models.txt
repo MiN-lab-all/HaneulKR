@@ -1,4 +1,4 @@
-Translation assets for Haneul 0.6.3
+Translation assets for Haneul 0.7.0
 English to Korean: OPUS-MT, Helsinki-NLP / Language Technology Research Group at the University of Helsinki.
 https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-ko
 Marian model converted to quantized ONNX by teamwon.

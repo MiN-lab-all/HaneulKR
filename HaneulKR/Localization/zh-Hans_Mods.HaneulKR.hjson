@@ -7,6 +7,11 @@ Configs: {
 			Tooltip: 请先将游戏语言设为 English，再在此选择简体中文并重新加载模组。游戏语言为中文时，自动翻译不会启动。
 		}
 
+		BaseGameKorean: {
+			Label: 韩语菜单和原版物品
+			Tooltip: 仅在目标语言为韩语时翻译支持的原版菜单和物品。若与其他韩语汉化包冲突，可关闭此选项。
+		}
+
 		AutoTranslate: {
 			Label: 后台自动翻译
 			Tooltip: 游玩时使用本机 CPU 翻译。关闭后仅使用词典和已保存的译文。

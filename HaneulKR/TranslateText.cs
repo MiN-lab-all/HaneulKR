@@ -150,6 +150,18 @@ internal sealed class TranslateText
         return raw[..start]+translated+raw[(start+s.Length)..];
     }
 
+    static readonly Regex Emphasis=new(@"\b(?:YOU|WE|YOUR|CANNOT|DOES|DO|THE|IS|ARE|HAS|HAVE|SHALL|ATTACK|HIT|MUST|WHERE|ARE|NOT|WILL|GET|OUR|BE|ARE|ISN'T|DOESN'T|DON'T|CAN'T)\b",Opt);
+    static readonly Regex ShoutToken=new(@"\b[A-Z][A-Z']*\b",Opt);
+    // An all-capital sentence is often battle dialogue, not a sequence of keyboard
+    // shortcuts. Only normalize ordinary words, never placeholders or identifiers.
+    static string SentenceCase(string text) {
+        if(text.Length<12||text.Length>165||text.Any(char.IsAsciiLetterLower)||text.IndexOfAny(new[]{'_', '/', '\\', '{', '}', '[', ']', '<','>'})>=0||
+            !Emphasis.IsMatch(text)||ShoutToken.Matches(text).Count<3)return text;
+        return ShoutToken.Replace(text,m=>{
+            if(m.Value is "I" or "AI" or "UI" or "DPS" or "HP" or "MP" or "NPC" or "FPS" or "LMB" or "RMB" or "SHIFT" or "TAB" or "CTRL" or "ALT" or "ESC" or "SHPC" or "MOAB" or "SDFMG" or "RAM" or "HUD" or "API" or "TNT" or "PVP" or "BGM" or "WASD" or "CC" or "VIP" or "EX" or "XP" or "EXP" or "SP" || m.Length==1)return m.Value;
+            return m.Index==0?m.Value[..1]+m.Value[1..].ToLowerInvariant():m.Value.ToLowerInvariant();
+        });
+    }
     private string ShortText(string s,ref int budget)
     {
         if(lang is "ko" or "ja") {
@@ -174,6 +186,14 @@ internal sealed class TranslateText
                 var first=Lexicon.Translate(s[..join],lang);
                 var second=Lexicon.Translate(s[(join+5)..],lang);
                 if(first!=null && second!=null)return first+", "+second;
+            }
+        }
+        if(lang=="ko"&&!s.Any(char.IsAsciiLetterLower)){
+            string normalized=SentenceCase(s);
+            if(normalized!=s){
+                string reviewed=Known(normalized)??ItemMechanics.Translate(normalized);
+                if(reviewed!=null)return reviewed;
+                s=normalized;
             }
         }
         if(LooksLikeName.IsMatch(s.TrimEnd('.','!','?',':',','))) {

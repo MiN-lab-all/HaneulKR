@@ -4,12 +4,17 @@ Configs: {
 
 		TargetLanguage: {
 			Label: Target language / 번역 언어
-			Tooltip: Keep Terraria set to English. Reload mods after changes. 게임 언어는 영어로 두세요.
+			Tooltip: Keep Terraria set to English and reload after changes. 게임 언어는 영어로 두고 변경 후 모드를 다시 불러오세요.
+		}
+
+		BaseGameKorean: {
+			Label: 메뉴 및 본편 아이템 / Korean menus and base items
+			Tooltip: 한국어를 선택하면 본편 메뉴·아이템·효과·NPC 이름을 번역합니다. 다른 본편 한글 패치와 겹치면 꺼 주세요. Korean only. Disable if another pack translates Terraria.
 		}
 
 		AutoTranslate: {
 			Label: Background translation / 자동 번역
-			Tooltip: Use the local CPU while playing. Turn off to use glossary and saved translations only.
+			Tooltip: Disable to use the glossary and cached translations only. 끄면 사전과 저장된 번역만 적용합니다.
 		}
 
 		MenuWorkers: {

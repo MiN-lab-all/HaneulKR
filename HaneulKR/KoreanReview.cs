@@ -45,7 +45,7 @@ internal static class KoreanReview {
         if(Has(eng,"tile"))ko=ko.Replace("타일들","타일").Replace("기와","타일");
         if(Has(eng,"craft"))ko=ko.Replace("공예","제작").Replace("크래프팅","제작");
         if(!Equip.IsMatch(eng))return ko;
-        if(Has(eng,"critical")||Has(eng,"crit "))ko=ko.Replace("비판적으로 타격하는","치명타를 가하는").Replace("비판적 타격","치명타").Replace("치명적인 타격","치명타").Replace("크리티컬 히트","치명타").Replace("치명타 확율","치명타 확률").Replace("치명적인 공격 기회","치명타 확률").Replace("치명타 기회","치명타 확률").Replace("중대한 타격","치명타").Replace("치명적인 일격","치명타").Replace("치명타 피해량","치명타 피해");
+        if(Has(eng,"critical")||Has(eng,"crit "))ko=ko.Replace("비판적으로 타격하는","치명타를 가하는").Replace("비판적으로 공격합니다","치명타를 가합니다").Replace("비판적으로 공격하는","치명타를 가하는").Replace("비판적으로 타격할 수 있습니다","치명타를 가할 수 있습니다").Replace("비판적인 파업","치명타").Replace("비판적 파업","치명타").Replace("비판적 타격","치명타").Replace("치명적인 타격","치명타").Replace("크리티컬 히트","치명타").Replace("치명타 확율","치명타 확률").Replace("치명적인 공격 기회","치명타 확률").Replace("치명타 기회","치명타 확률").Replace("중대한 타격","치명타").Replace("치명적인 일격","치명타").Replace("치명타 피해량","치명타 피해");
         if(Has(eng,"life steal"))ko=ko.Replace("생명 도둑","생명력 흡수").Replace("생명력 훔치기","생명력 흡수").Replace("생명 도용","생명력 흡수");
         if(Has(eng,"javelin"))ko=ko.Replace("재블린","투창").Replace("창틀","투창");
         if(Has(eng,"fire"))ko=ko.Replace("발사 될","발사될").Replace("발사 되는","발사되는").Replace("발사 되어","발사되어");

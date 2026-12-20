@@ -25,6 +25,7 @@ public sealed class Options : ModConfig
     public override ConfigScope Mode=>ConfigScope.ClientSide;
     [DefaultValue(Destination.Korean),ReloadRequired] public Destination TargetLanguage=Destination.Korean;
     [DefaultValue(true),ReloadRequired] public bool AutoTranslate=true;
+    [DefaultValue(true),ReloadRequired] public bool BaseGameKorean=true;
     [DefaultValue(PlaySpeed.Eco),ReloadRequired] public PlaySpeed DuringPlay=PlaySpeed.Eco;
     [DefaultValue(0),Range(0,8),ReloadRequired] public int MenuWorkers=0;
     [DefaultValue(true),ReloadRequired] public bool LocalMemory=true;
@@ -41,7 +42,7 @@ public sealed class StatusCommand : ModCommand
 }
 
 [Autoload(Side=ModSide.Client)]
-public sealed class Hangul : ModSystem
+public sealed partial class Hangul : ModSystem
 {
     internal static string Target=>ModContent.GetInstance<Options>()?.TargetLanguage switch {
         Destination.Japanese=>"ja",Destination.Chinese=>"zh",Destination.Spanish=>"es",Destination.French=>"fr",
@@ -84,14 +85,70 @@ public sealed class Hangul : ModSystem
     Thread worker;
     CancellationTokenSource cancel;
     long lastRefresh,lastInput;
-    bool dirty;
+    bool dirty,tooltipDirty;
+    long lastTooltip;
+    bool coreKorean;
+    static readonly MethodInfo Invalidate=typeof(Terraria.UI.ItemTooltip).GetMethod("InvalidateTooltips",BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic);
+    void RefreshTooltips(){
+        if(!tooltipDirty)return;
+        tooltipDirty=false;lastTooltip=Stopwatch.GetTimestamp();
+        try{ Invalidate?.Invoke(null,null); }catch{ }
+    }
     public string Status=>lang=="ko"?$"하늘 · 적용 {applied:N0} · 대기 {left:N0} · {note}":$"Haneul [{lang}] · {applied:N0} applied · {left:N0} pending · {note}";
-    static string Id(string k,string v)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(k+"\n"+v)));
-    bool Valid(string a,string b,bool personal=false) {
-        if(string.IsNullOrWhiteSpace(b)||b==a||b.Length>Math.Max(180,a.Length*3)||b.Contains("{$")||Unsafe.IsMatch(TextTokens.ClearFormatting(b)))return false;
+    internal static string Id(string k,string v)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(k+"\n"+v)));
+    // In tML {^0:Mod;Mods}, the two strings are display text. Only the signed-off
+    // Korean catalogue can localize them. The index, two branches and order are fixed.
+    static readonly Regex PluralForm=new(@"^\{\^(?<index>[0-9]{1,2}):(?:[a-zA-Z]{1,24};[a-zA-Z]{1,24}|[가-힣]{1,8};[가-힣]{1,8})\}$",RegexOptions.Compiled);
+    static string FormatSignature(string part){
+        if(part.StartsWith("{^",StringComparison.Ordinal)){
+            var m=PluralForm.Match(part);
+            if(m.Success)return "{^"+m.Groups["index"].Value+":;}";
+        }
+        return part;
+    }
+    static readonly string[] FixedLinks={
+        "(https://github.com/ScalarVector1/StructureHelper/wiki/Saving-Custom-Data)",
+        "https://github.com/ScalarVector1/DragonLens/wiki",
+        "[c/3989FF:https://fargosmods.wiki.gg]!"
+    };
+    static readonly Regex Chance=new(@"(?<![a-zA-Z0-9.])(\d+) in (\d+)(?= chance\b)",RegexOptions.Compiled|RegexOptions.IgnoreCase);
+    static bool OperatorsMatch(string a,string b){
+        bool before=Operations.IsMatch(a),after=Operations.IsMatch(b);
+        if(!before&&!after)return true;
+        if(before && !after)return false;
+        // English can spell a probability as "1 in 3 chance". Allow 1/3 only
+        // when that same ordered numerator and denominator occurs in this source.
+        if(after && b.Contains('/') && a.Contains(" in ",StringComparison.OrdinalIgnoreCase))
+            a=Chance.Replace(a,m=>b.Contains(m.Groups[1].Value+"/"+m.Groups[2].Value,StringComparison.Ordinal)
+                ? m.Groups[1].Value+"/"+m.Groups[2].Value:m.Value);
+        return Operations.Matches(a).Select(m=>m.Value.Trim()).SequenceEqual(Operations.Matches(b).Select(m=>m.Value.Trim()));
+    }
+    bool Valid(string a,string b,bool personal=false,bool catalogue=false) {
+        if(string.IsNullOrWhiteSpace(b)||b==a||b.Length>Math.Max(180,a.Length*3))return false;
+        if(b.Contains("{$") && !(catalogue && a.EndsWith("\n{$}",StringComparison.Ordinal) && b.EndsWith("\n{$}",StringComparison.Ordinal)))return false;
+        string check=b;
+        if(catalogue){
+            // Angle-delimited UI prompts are not XML tags. Only these exact pairs are display text.
+            if((a,b) is ("<Unbound>","<미지정>") or ("<Empty>","<비어 있음>") or ("<Leave Blank For Random>","<비워 두면 무작위 생성>"))check="표시";
+            // The catalogue has already matched the exact key AND text. A reviewed link
+            // must match an existing suffix byte-for-byte. It is never followed by this mod.
+            if(check.Contains("//",StringComparison.Ordinal)){
+                foreach(var suffix in FixedLinks)
+                    if(a.EndsWith(suffix,StringComparison.Ordinal)&&check.EndsWith(suffix,StringComparison.Ordinal)){check=check[..^suffix.Length];break;}
+                // Console-style UI headings use a standing // separator. Never exempt a URL or path.
+                if(check.StartsWith("// ",StringComparison.Ordinal)&&a.StartsWith("// ",StringComparison.Ordinal))check=check[3..];
+                else if(check.Contains(" // ",StringComparison.Ordinal)&&a.Contains(" // ",StringComparison.Ordinal))
+                    check=check.Replace(" // "," ");
+            }
+            if(a=="Previously Upgraded World: <{0}> | Recorded Level: <{1}>" && b.Contains("<{0}>") && b.Contains("<{1}>"))
+                check=b.Replace("<{0}>","{0}").Replace("<{1}>","{1}");
+        }
+        if(Unsafe.IsMatch(TextTokens.ClearFormatting(check)))return false;
         if((a.Contains('\r')||b.Contains('\r')) && !Patterns.Matches(a,@"\r\n|\n|\r").Select(m=>m.Value).SequenceEqual(Patterns.Matches(b,@"\r\n|\n|\r").Select(m=>m.Value)))return false;
-        if(Operations.IsMatch(a)&&!Operations.Matches(a).Select(m=>m.Value.Trim()).SequenceEqual(Operations.Matches(b).Select(m=>m.Value.Trim())))return false;
-        if(a.Contains('\t') && a.Count(c=>c=='\t')!=b.Count(c=>c=='\t'))return false;
+        if(!OperatorsMatch(a,b))return false;
+        if(lang=="ko"&&!personal&&!catalogue&&b.Contains("회사 소개",StringComparison.Ordinal)&&
+            !a.Contains("About Us",StringComparison.OrdinalIgnoreCase)&&!a.Contains("company",StringComparison.OrdinalIgnoreCase))return false;
+        if((a.Contains('\t')||b.Contains('\t')) && a.Count(c=>c=='\t')!=b.Count(c=>c=='\t'))return false;
         if(lang=="ko" && !personal && Patterns.IsMatch(a,@"\b(?:press|hold|tap|release|click|holding|pressing|held|key|mouse|down)\b",RegexOptions.IgnoreCase)){
             foreach(var k in new[]{"Shift","Ctrl","Alt","LMB","RMB","Tab","Esc","Spacebar"}){
                 if(a.Contains(k,StringComparison.Ordinal)&&Patterns.IsMatch(a,@"\b"+k+@"\b")&&!b.Contains(k,StringComparison.Ordinal) && !b.Contains(k.ToUpperInvariant(),StringComparison.Ordinal) && !(k=="RMB"&&b.Contains("우클릭")) && !(k=="LMB"&&b.Contains("좌클릭")))return false;
@@ -101,9 +158,11 @@ public sealed class Hangul : ModSystem
             "ko"=>Korean.IsMatch(b),"ja"=>Patterns.IsMatch(b,@"[\u3040-\u30ff\u3400-\u9fff]"),"zh"=>Patterns.IsMatch(b,@"[\u3400-\u9fff]"),
             "ru"=>Patterns.IsMatch(b,@"[\u0400-\u052f]"),_=>Patterns.IsMatch(b,@"[a-zA-Z\u00c0-\u024f]")
         };
-        if(!script)return false;
+        if(!script && !(catalogue && lang=="ko" && a=="{0} the {1}" && b=="{0} ({1})"))return false;
         IEnumerable<string> Numbers(string s)=>Number.Matches(Format.Replace(s," ")).Select(m=>m.Value);
-        IEnumerable<string> Tags(string s)=>Format.Matches(s).Select(m=>m.Value).Where(v=>!personal||v!="\n");
+        if(a.Contains("legend_Text",StringComparison.Ordinal)&&
+            !a.Split('\n').Select(x=>x.Contains("legend_Text",StringComparison.Ordinal)).SequenceEqual(b.Split('\n').Select(x=>x.Contains("legend_Text",StringComparison.Ordinal))))return false;
+        IEnumerable<string> Tags(string s)=>Format.Matches(s).Select(m=>catalogue?FormatSignature(m.Value):m.Value).Where(v=>!personal||v!="\n");
         return Numbers(a).SequenceEqual(Numbers(b))&&Tags(a).SequenceEqual(Tags(b));
     }
     // 창이 비활성화된 동안 입력 훅이 생략되더라도 첫 메뉴에서 시작한다.
@@ -115,7 +174,7 @@ public sealed class Hangul : ModSystem
         // Unfocused single-player can skip input updates during world entry.
         inWorld=!Main.gameMenu;
         if(inWorld || stopped || (Main.instance.IsActive && Stopwatch.GetElapsedTime(lastInput).TotalMilliseconds<34))return;
-        if(!launched || refresh || !ready.IsEmpty || dirty) PostUpdateInput();
+        if(!launched || refresh || !ready.IsEmpty || dirty || tooltipDirty) PostUpdateInput();
     }
     public override void OnLocalizationsLoaded(){ if(launched&&!stopped)refresh=true; }
     public override void PostUpdateInput(){
@@ -133,14 +192,20 @@ public sealed class Hangul : ModSystem
             long begin=Stopwatch.GetTimestamp();
             for(int i=0;i<320 && ready.TryDequeue(out var item);i++) {
                 var t=item.Item;
-                if(t.Ref.Value!=t.Text||Language.ActiveCulture.Name!="en-US")continue;
-                try { Set(t.Ref,item.Value);owned[t.Ref]=(t.Text,item.Value);applied++;dirty=true; }
+                if(t.Ref.BoundArgs!=null||t.Ref.Value!=t.Text||Language.ActiveCulture.Name!="en-US")continue;
+                try { Set(t.Ref,item.Value);owned[t.Ref]=(t.Text,item.Value);applied++;dirty=true;
+                    if(t.Key.Contains("Tooltip",StringComparison.Ordinal)||t.Key.StartsWith("ItemName.",StringComparison.Ordinal))
+                        tooltipDirty=true; }
                 catch { continue; }
                 if((i&15)==15 && Stopwatch.GetElapsedTime(begin).TotalMilliseconds>=0.65)break;
             }
-            if(dirty && Stopwatch.GetElapsedTime(lastRefresh).TotalSeconds>=3) {
+            // ItemTooltip은 이전 문자열의 줄 배열을 별도로 저장한다. 프레임마다 비우지 않는다.
+            if(tooltipDirty && (ready.IsEmpty && worker?.IsAlive!=true || Stopwatch.GetElapsedTime(lastTooltip).TotalMilliseconds>=750))
+                RefreshTooltips();
+            if(dirty && (Stopwatch.GetElapsedTime(lastRefresh).TotalSeconds>=3 || (ready.IsEmpty && worker?.IsAlive!=true))) {
                 lastRefresh=Stopwatch.GetTimestamp();dirty=false;
-                try { Rebind?.Invoke(LanguageManager.Instance,null); } catch { }
+                try { Rebind?.Invoke(LanguageManager.Instance,null); PatchCombinations(); } catch(Exception ex) { Mod.Logger.Warn("Item display refresh skipped: "+ex.GetBaseException().GetType().Name); }
+                tooltipDirty=true; RefreshTooltips();
             }
         } catch(Exception ex) {
             stopped=true; cancel?.Cancel();note="Fallback";
@@ -161,19 +226,41 @@ public sealed class Hangul : ModSystem
         bool auto=ModContent.GetInstance<Options>().AutoTranslate;
         bool hasPersonal=local&&File.Exists(Path.Combine(folder,"personal.json"));
         var available=ModLoader.Mods.Select(m=>m.Name).ToHashSet(StringComparer.Ordinal);
-        var texts=Language.FindAll((k,v)=>hasPersonal||k.StartsWith("Mods.",StringComparison.Ordinal));
+        coreKorean=lang=="ko" && options.BaseGameKorean;
+        var texts=Language.FindAll((k,v)=>hasPersonal||k.StartsWith("Mods.",StringComparison.Ordinal)||coreKorean&&KoreanCatalog.Core(k));
         var entries=new Entry[texts.Length];
         for(int i=0;i<texts.Length;i++)entries[i]=new(texts[i],texts[i].Key,texts[i].Value);
+        // Only read game-owned localization objects on the main thread.
+        List<string> moddedItems=null;
+        if(lang=="ko"){
+            moddedItems=new();
+            var labels=new List<LocalizedText>();
+            for(int i=Terraria.ID.ItemID.Count;i<ItemLoader.ItemCount;i++){
+                try{
+                    var display=Lang.GetItemName(i);
+                    if(display?.BoundArgs is {Length:1})labels.Add(display);
+                    string name=display?.Key;
+                    if(name!=null&&!KoreanCatalog.ItemKey(name))moddedItems.Add(name);
+                }catch{ }
+            }
+            PrepareCombinations(entries,labels);
+        }
         cancel=new CancellationTokenSource();
         var ct=cancel.Token;
-        worker=new Thread(()=>Process(entries,available,auto,hasPersonal,ct)) {
+        var unsupported=lang=="ko"?KoreanCatalog.UnsupportedEffects():null;
+        worker=new Thread(()=>Process(entries,available,auto,hasPersonal,moddedItems,unsupported,ct)) {
             IsBackground=true,Name="Haneul offline",Priority=ThreadPriority.BelowNormal
         };
         worker.Start();
     }
     void Restore() {
         ready.Clear();
+        ReleaseCombinations();
         foreach(var (t,pair) in owned)try{if(t.Value==pair.After)Set(t,pair.Before);}catch{}
+        if(owned.Count>0) {
+            try{Rebind?.Invoke(LanguageManager.Instance,null);}catch{}
+            tooltipDirty=true; RefreshTooltips();
+        }
         owned.Clear();applied=left=0;lastRefresh=0;dirty=false;
     }
     public override void Unload() {
@@ -194,10 +281,10 @@ public sealed class Hangul : ModSystem
             File.Move(file+".tmp",file,true);
         }catch{}
     }
-    void Process(Entry[] entries,HashSet<string> mods,bool auto,bool personal,CancellationToken ct) {
+    void Process(Entry[] entries,HashSet<string> mods,bool auto,bool personal,List<string> moddedItems,HashSet<string> unsupported,CancellationToken ct) {
         try {
             var elapsed=Stopwatch.StartNew();
-            Patterns.SetInputSize(entries.Length);
+            Patterns.SetInputSize(entries.Count(e=>e.Key.StartsWith("Mods.",StringComparison.Ordinal)));
             Directory.CreateDirectory(folder);
             note=lang=="ko"?"사전 및 저장된 번역 적용 중":"Loading translations";
             string file=Path.Combine(folder,lang=="ko"?"translations-v4.jsonl":"translations-v2.jsonl");
@@ -219,18 +306,49 @@ public sealed class Hangul : ModSystem
             // Check the full phrase/markup rules once with a sentinel model. A cache
             // entry is never needed if the rules alone resolve the phrase.
             int shortcut=0;
+            var catalog=lang=="ko"?new KoreanCatalog(Mod):null;
+            int coreApplied=0,coreSkipped=0;
+            if(coreKorean && catalog!=null){
+                // 메인 메뉴를 먼저 전달하고, 영어 원문이 바뀐 항목은 원래 게임에 맡긴다.
+                for(int pass=0;pass<2;pass++)foreach(var e in entries) {
+                    string k=e.Key;
+                    if(!KoreanCatalog.Core(k) ||
+                        (pass==0)!=KoreanCatalog.Menu(k) || string.IsNullOrWhiteSpace(e.Text))continue;
+                    ct.ThrowIfCancellationRequested();
+                    string id=Id(k,e.Text);
+                    if(overrides.Count>0 && overrides.TryGetValue(id,out var user) && Valid(e.Text,user,true)){
+                        ready.Enqueue((e,user));custom++;continue;
+                    }
+                    var translated=catalog.Match(id);
+                    if(translated==null)continue;
+                    if(Valid(e.Text,translated,catalogue:true)){ready.Enqueue((e,translated));coreApplied++;}
+                    else coreSkipped++;
+                }
+                Mod.Logger.Info($"Korean base UI and items: {coreApplied} accepted, {coreSkipped} failed validation.");
+                if(entries.All(e=>!e.Key.StartsWith("Mods.",StringComparison.Ordinal)||e.Key.StartsWith("Mods.ModLoader.",StringComparison.Ordinal)||e.Key.StartsWith("Mods.HaneulKR.",StringComparison.Ordinal))&&!personal){
+                    note="메뉴 및 본편 번역 적용";
+                    Write("progress.json",new{language=lang,queued=0,seconds=elapsed.Elapsed.TotalSeconds,accepted=coreApplied+custom,left=0,coreApplied,coreSkipped,personal=custom,computed=0,note});
+                    return;
+                }
+            }
             var bank=lang=="ko" ? new ModelHints(Mod) : null;
             var glossary=lang=="ko"?new TooltipContext():null;
+            var items=catalog==null?null:new ItemLanguage(catalog,moddedItems);
+            int patternCount=0, repaired=0;
             if(glossary!=null)foreach(var name in entries){
                 ct.ThrowIfCancellationRequested();
                 if(!name.Key.EndsWith(".DisplayName",StringComparison.Ordinal))continue;
                 glossary.Add(name.Key,name.Text,k=> {
                     var hash=Id(k,name.Text);
-                    return Corrections.Map.GetValueOrDefault(hash)??Revisions.Map.GetValueOrDefault(hash)??overrides.GetValueOrDefault(hash);
+                    return catalog?.Match(hash)??Corrections.Map.GetValueOrDefault(hash)??Revisions.Map.GetValueOrDefault(hash)??overrides.GetValueOrDefault(hash);
                 });
             }
             string Resolve(string key,string raw,string result){
                 if(glossary==null || result==null)return result;
+                if(items.IsTip(key)){
+                    string improved=items.Tooltip(raw,result);
+                    if(improved!=null && improved!=result && Valid(raw,improved)){result=improved;repaired++;}
+                }
                 string named=glossary.Resolve(key,raw,result);
                 return named!=result && Valid(raw,named)?named:result;
             }
@@ -239,22 +357,30 @@ public sealed class Hangul : ModSystem
             foreach(var e in entries) {
                 ct.ThrowIfCancellationRequested();
                 var k=e.Key;var v=e.Text;
+                if(coreKorean && KoreanCatalog.Core(k))continue;
                 if(string.IsNullOrWhiteSpace(v)||v.Length>4096||k==v||k.Length>240||Ignore.Contains(k)||k.StartsWith("Mods.HaneulKR."))continue;
+                bool mod=k.StartsWith("Mods.",StringComparison.Ordinal)&&!k.StartsWith("Mods.ModLoader.",StringComparison.Ordinal);
+                if(!mod&&overrides.Count==0)continue;
+                bool standard=!mod||SafeKey.IsMatch(k);
+                if(!standard && !(catalog!=null&&k.Contains(".Keybinds.",StringComparison.Ordinal)&&k.EndsWith(".DisplayName",StringComparison.Ordinal)))continue;
+                string id=Id(k,v);
+                if(catalog!=null && mod && !Korean.IsMatch(v) && catalog.Match(id) is string curated) {
+                    if(curated.Length==0 || unsupported?.Contains(k)==true){retained++;continue;}
+                    if(Valid(v,curated,catalogue:true)){ready.Enqueue((e,curated));dictionary++;continue;}
+                }
+                if(!standard)continue;
                 if(HexValue.IsMatch(v) && (HexKey.IsMatch(k)||v.TrimStart().StartsWith('#')||v.Length>=6&&v.Any(char.IsAsciiDigit)) || StandaloneId.IsMatch(v)){kept++;continue;}
                 // Only allow an exact key and source hash for curated mixed-language
                 // labels. Native translations by the mod or another pack are preserved.
                 if(lang=="ko" && (k.StartsWith("Mods.ImproveGame.Configs.",StringComparison.Ordinal) ||
                     k.StartsWith("Mods.AlchemistNPCLite.Items.",StringComparison.Ordinal)) && Foreign.IsMatch(v)
                     && !Korean.IsMatch(v) && SafeKey.IsMatch(k) && !Unsafe.IsMatch(TextTokens.ClearFormatting(v))
-                    && Corrections.Map.TryGetValue(Id(k,v),out var fixedLabel) && Valid(v,fixedLabel)){
+                    && Corrections.Map.TryGetValue(id,out var fixedLabel) && Valid(v,fixedLabel)){
                     ready.Enqueue((e,fixedLabel)); dictionary++;continue;
                 }
                 if(Foreign.IsMatch(v)){kept++;continue;}
-                bool mod=k.StartsWith("Mods.",StringComparison.Ordinal)&&!k.StartsWith("Mods.ModLoader.");
-                if(!mod&&overrides.Count==0)continue;
-                if(mod&&!SafeKey.IsMatch(k))continue;
+                if((items?.IsName(k)??KoreanCatalog.ItemKey(k)) && ItemLanguage.IsModelNumber(v)){retained++;continue;}
                 if(Unsafe.IsMatch(TextTokens.ClearFormatting(v))||v.Contains("{$")||v.TrimStart().StartsWith('/')||!Latin.IsMatch(Format.Replace(v,"")))continue;
-                string id=Id(k,v);
                 // Only a reviewed, exact key+source match can bypass the log/error exclusion.
                 string vetted=lang=="ko" ? Corrections.Map.GetValueOrDefault(id) : null;
                 if(vetted!=null && Valid(v,vetted)){ready.Enqueue((e,vetted));dictionary++;continue;}
@@ -268,7 +394,13 @@ public sealed class Hangul : ModSystem
                 if(!mods.Contains(owner))continue;
                 current[k]=id;
                 if(lang=="ko"){
-                    var term=SettingsTerms.Translate(k,v) ?? InterfaceTerms.Translate(k,v) ?? GameTerms.Translate(k,v) ?? ContextKorean.Label(k,v) ?? Phrasebook.Whole(k,v);
+                    bool isName=items.IsName(k);
+                    string known=isName?items.Name(v):items.IsTip(k)?items.Tooltip(v):
+                        k.Contains(".NPCs.",StringComparison.Ordinal)&&k.EndsWith(".DisplayName",StringComparison.Ordinal)?catalog.NpcName(v):null;
+                    if(known!=null && Valid(v,known)){ready.Enqueue((e,known));dictionary++;patternCount++;continue;}
+                    // Handle non-standard display keys like a normal item for naming purposes only.
+                    var alternate=isName && !KoreanCatalog.ItemKey(k)?GameTerms.Translate("Mods."+owner+".Items.Item.DisplayName",v):null;
+                    var term=alternate ?? SettingsTerms.Translate(k,v) ?? InterfaceTerms.Translate(k,v) ?? GameTerms.Translate(k,v) ?? ContextKorean.Label(k,v) ?? Phrasebook.Whole(k,v);
                     if(Valid(v,term)){ready.Enqueue((e,term));dictionary++;continue;}
                     if(GameTerms.KeepName(k,v) && CommonLines.Find(v)==null){retained++;continue;}
                 }
@@ -293,7 +425,7 @@ public sealed class Hangul : ModSystem
             }
             left=pending.Values.Sum(x=>x.Count);
             int queued=left;
-            void Report()=>Write("progress.json",new{language=lang,queued,workers=concurrency,shortcut,seconds=elapsed.ElapsedMilliseconds/1000.0,appliedAtLastSample=applied,accepted=dictionary+custom+reused+produced,left,dictionary,personal=custom,reused,existing=kept,computed,produced,declined,retained,note});
+            void Report()=>Write("progress.json",new{language=lang,queued,workers=concurrency,shortcut,seconds=elapsed.ElapsedMilliseconds/1000.0,appliedAtLastSample=applied,accepted=coreApplied+dictionary+custom+reused+produced,left,coreApplied,coreSkipped,dictionary,patternCount,repaired,personal=custom,reused,existing=kept,computed,produced,declined,retained,note});
             Mod.Logger.Info($"Offline {lang}: dictionary={dictionary}, custom={custom}, cached={reused}, existing={kept}, pending={left}, unique={pending.Count}");
             if(!auto||left==0){if(auto)Write("seen.json",current);note=lang=="ko"?(auto?"저장된 번역 적용":"자동 번역 꺼짐"):(auto?"Done":"Cache only");Report();return;}
             // Prioritize newly added content and UI; alternate mods so a large pack never monopolizes the queue.

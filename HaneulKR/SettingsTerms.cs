@@ -18,6 +18,7 @@ internal static class SettingsTerms
     private static readonly Regex Action=new(@"^(Show|Display|Hide|Toggle|Enable|Disable|Use|Open|Close|Reset|Refresh|Clear|Select|Change|Lock|Unlock|Allow|Prevent|Increase|Decrease|Adjust|Switch)(?: the| your)? ([a-z][a-z0-9 '\-]+)$",Opt);
     private static readonly Regex Suffix=new(@"^([a-z][a-z0-9 '\-]+) (x position|y position|position|x offset|y offset|x|y|offset|opacity|transparency|scale|size|width|height|volume|multiplier|speed|range|delay|duration|chance|amount|limit|count|threshold|color|colour|style|mode|settings|config|visibility|key|keybind|hotkey|toggle|effects|strength|intensity|icon size|cooldown|spawn rate|price|usable|obtainable)$",Opt);
     private static readonly Regex Indexed=new(@"^(Accessory Ability|Active Skill|Skill|Hotbar Slot|Ability|Loadout|Slot|Preset|Page|Tab) (\d+|\{\d+\})$",Opt);
+    private static readonly Regex JoinNotice=new(@"^When (?<state>enabled|disabled), a chat notification for the (?<topic>wiki|music mod|mod|mod pack|boss checklist|tutorial|update|mod update|event) is sent (?:on|when) entering (?:the|a) world\.?$",Opt);
     private static readonly Dictionary<string,string> Reviewed=new(StringComparer.Ordinal);
     private static readonly Dictionary<string,string> Terms=new(StringComparer.OrdinalIgnoreCase);
     static SettingsTerms()
@@ -45,7 +46,18 @@ internal static class SettingsTerms
         var color=Color.Match(core);
         int start=text.Length-text.TrimStart().Length+prefix.Length;
         if(color.Success){start+=color.Groups[1].Index;core=color.Groups[1].Value;}
-        string result=Label(core,0);
+        string result=null;
+        if(core.StartsWith("When ",StringComparison.OrdinalIgnoreCase)){
+            var m=JoinNotice.Match(core);
+            if(m.Success){
+                var topic=m.Groups["topic"].Value.ToLowerInvariant() switch{
+                    "music mod"=>"음악 모드","wiki"=>"위키","mod"=>"모드","mod pack"=>"모드 팩","boss checklist"=>"보스 체크리스트",
+                    "tutorial"=>"튜토리얼","event"=>"이벤트","mod update"=>"모드 업데이트",_=>"업데이트"};
+                result=(m.Groups["state"].Value.Equals("enabled",StringComparison.OrdinalIgnoreCase)?"켜면":"끄면")
+                    +" 월드에 입장할 때 "+topic+" 관련 안내가 채팅에 표시됩니다.";
+            }
+        }
+        result??=Label(core,0);
         if(result==null || result==core || start+core.Length>text.Length)return null;
         return text[..start]+result+text[(start+core.Length)..];
     }

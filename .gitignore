@@ -1,0 +1,13 @@
+# Download the model data in the full source archive.
+HaneulKR/Models/
+HaneulOffline/
+*.tmod
+*.zip
+*.log
+*.user
+.vs/
+.vscode/
+bin/
+obj/
+.DS_Store
+Thumbs.db

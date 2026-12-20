@@ -1,2 +1,83 @@
-# HaneulKR
-Haneul Translator · 하늘 번역 · 离线模组翻译 | Translate English Terraria mod text into 10 languages offline in tModLoader. No API key or extra app required.
+<p align="center"><img src="docs/haneul.gif" width="128" height="128" alt="하늘 · Haneul"></p>
+
+<h1 align="center">하늘 · Haneul Translator</h1>
+<p align="center">테라리아 모드 자동 번역 · Offline mod translation for tModLoader · 泰拉瑞亚模组离线翻译</p>
+
+<p align="center">
+  <b><a href="https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod">HaneulKR.tmod ↓</a></b> &nbsp;·&nbsp;
+  <a href="https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.6.3">v0.6.3</a> &nbsp;·&nbsp;
+  <a href="https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR-0.6.3-source.zip">Full source + models</a>
+</p>
+
+<p align="center"><a href="#한국어">한국어</a> · <a href="#english">English</a> · <a href="#简体中文">简体中文</a> · <a href="#build">Build</a></p>
+
+## 한국어
+
+하늘은 모드의 영문 아이템 이름, 툴팁, 대사, 설정을 내 컴퓨터에서 번역합니다. **설치 파일 하나에 번역 모델이 들어 있습니다.** 별도 프로그램이나 API 키, 번역 요금이 필요 없습니다.
+
+1. [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod) 파일을 받으세요. 용량은 약 600 MB입니다. 창작마당에서 이미 구독했다면 한 가지 방법으로만 설치하세요.
+2. tModLoader에서 **Workshop → Manage Mods → Open Mods Folder**를 열고 받은 파일을 넣으세요.
+3. 게임 언어를 **English**로 설정하세요. 하늘을 활성화하고 모드를 다시 불러오면 기본으로 한국어 번역이 시작됩니다.
+4. 다른 언어를 쓰려면 **Mod Configuration → Haneul → Target language**에서 선택하고 모드를 다시 불러오세요.
+
+처음에는 메뉴에 머무르면 더 빠릅니다. 월드 채팅에 `/haneul`을 입력하면 진행 상황을 볼 수 있습니다. 번역 결과는 tModLoader 저장 폴더의 `HaneulOffline`에 보관합니다. 모드를 추가하거나 업데이트한 뒤 다시 불러오면 새 문구와 바뀐 문구를 찾습니다.
+
+| 이런 경우 | 확인할 사항 |
+| --- | --- |
+| 플레이 중 끊김이 생겨요 | **In-world speed → Menu only**로 설정하면 월드에 있는 동안 모델 연산을 멈춥니다. |
+| 영어가 남아요 | 게임 언어가 **English**인지, **Background translation**이 켜져 있는지 확인하세요. 다른 번역 모드와 겹치면 한쪽씩 켜서 비교하세요. |
+| 자막이 그림을 가려요 | **왼쪽 Alt**를 누르는 동안 자막이 숨겨집니다. 설정에서 **Image captions**를 끌 수도 있습니다. |
+
+주로 모드의 현지화 시스템에 등록된 영문을 번역합니다. 본편 한글 패치는 포함하지 않습니다. 코드에 직접 작성된 문구와 이미지 자막은 일부 모드와 버전에서 한국어·일본어로 지원합니다. 화면 전체에서 글자를 인식하는 기능은 없습니다. 숫자·변수·태그를 보존하기 어려운 문구는 원문으로 남을 수 있으며 기계 번역에는 오역이 있을 수 있습니다.
+
+[오역이나 오류를 제보할 때](https://github.com/MiN-lab-all/HaneulKR/issues/new)는 모드 이름과 버전, 번역 언어, 원문과 표시된 번역, 발생 상황을 알려 주세요. 스크린샷에서 개인 정보는 가려 주세요.
+
+## English
+
+Haneul translates English item names, tooltips, dialogue and settings from your mods on your computer. One client-side download includes the models. No extra software, API key or translation fees are required.
+
+1. Download [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod) (about 600 MB). Use only one installation method if you also subscribe on Steam.
+2. In tModLoader, go to **Workshop → Manage Mods → Open Mods Folder** and place the file there.
+3. Set the game language to **English**, enable Haneul and reload mods. The default target is Korean.
+4. For another language, change **Mod Configuration → Haneul → Target language** and reload mods.
+
+The first translation runs fastest in the menu. Type `/haneul` in world chat to check progress. Translations are cached locally. Reload after adding or updating mods to pick up new or changed text. If gameplay stutters, set **In-world speed → Menu only**.
+
+Haneul focuses on mod localization entries. Base game text is outside its scope. Selected hardcoded text and image captions are supported for Korean and Japanese on specific mod versions. Hold **Left Alt** to hide captions. There is no general OCR. Some translations may be inaccurate or incomplete. [Report an issue](https://github.com/MiN-lab-all/HaneulKR/issues/new) with the mod version, language, original text, translation and context.
+
+## 简体中文
+
+Haneul 在本机翻译模组中的英文物品名称、提示、对话和设置。客户端只需安装一个文件，内含翻译模型，无需额外软件或 API 密钥，也不收取翻译费用。
+
+1. 下载 [HaneulKR.tmod](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR.tmod)（约 600 MB）。如果已在创意工坊订阅，请勿重复安装。
+2. 在 tModLoader 中打开 **Workshop → Manage Mods → Open Mods Folder**，将文件放入该文件夹。
+3. 将游戏语言设为 **English**，启用 Haneul 并重新加载模组。
+4. 默认目标语言为韩语。请在 **Mod Configuration → Haneul → Target language** 中选择 **简体中文 (Chinese)**，然后重新加载模组。
+
+首次翻译时，停留在主菜单会更快。在世界聊天栏输入 `/haneul` 可查看进度。翻译结果会缓存在本机。添加或更新模组后，重新加载即可处理新增或更改的文本。如果游戏卡顿，请将 **In-world speed** 设为 **Menu only**。
+
+主要翻译模组本地化系统中的英文文本，不包含游戏本体汉化。部分模组特定版本的硬编码文本和图片字幕仅支持韩语和日语。按住 **左 Alt** 可隐藏字幕。没有全屏文字识别功能。机器翻译可能出现错译或漏译。[反馈问题](https://github.com/MiN-lab-all/HaneulKR/issues/new)时，请附上模组名称和版本、目标语言、原文、译文以及出现问题的场景。
+
+## Languages
+
+English → 한국어 · 日本語 · 简体中文 · Español · Français · Deutsch · Italiano · Português · Русский · Polski
+
+## Build
+
+**빌드하려면 모델 포함 ZIP을 받으세요.** GitHub에서 자동 생성한 소스 압축 파일과 Git 저장소에는 모델 파일이 없습니다.  
+**自行构建请下载含模型的完整源码包。** Git 仓库和 GitHub 自动生成的源码压缩包不含模型文件。
+
+1. Download the [full v0.6.3 source archive with models](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/HaneulKR-0.6.3-source.zip). The Git checkout and GitHub's automatic source archives omit the model data.
+2. Extract the included `HaneulKR` folder into tModLoader's `ModSources` folder. Check for `ModSources/HaneulKR/build.txt` and `ModSources/HaneulKR/Models/`. If working from a clone, copy the matching `Models/` directory into the [HaneulKR](HaneulKR) source folder first.
+3. With a working tModLoader development setup, open **Workshop → Develop Mods** and use **Build + Reload**.
+
+Tested on Windows x64 with tModLoader 2026.10.3.1 and Terraria 1.4.4.9. Client only.
+
+[Release checksums](https://github.com/MiN-lab-all/HaneulKR/releases/download/v0.6.3/SHA256SUMS.txt) · [Model file checksums](docs/model-sha256.txt)
+
+### Model credits
+
+- OPUS-MT by Helsinki-NLP, converted by teamwon (CC BY 4.0).
+- M2M-100 by Facebook AI, converted by Xenova ([MIT](HaneulKR/Licenses/M2M100.txt)).
+
+See [model sources, attribution and modifications](HaneulKR/Licenses/Models.txt). These notices apply to the respective model assets.

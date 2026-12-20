@@ -1,0 +1,113 @@
+Configs: {
+	Options: {
+		DisplayName: Haneul • 오프라인 번역
+
+		TargetLanguage: {
+			Label: Target language / 번역 언어
+			Tooltip: Keep Terraria set to English. Reload mods after changes. 게임 언어는 영어로 두세요.
+		}
+
+		AutoTranslate: {
+			Label: Background translation / 자동 번역
+			Tooltip: Use the local CPU while playing. Turn off to use glossary and saved translations only.
+		}
+
+		MenuWorkers: {
+			Label: Menu workers / 메뉴 번역 작업 수
+			Tooltip: 0 = Auto, 1 to 8 = manual. More workers can increase CPU usage. 월드에서는 한 작업자만 새 문장을 처리합니다.
+		}
+
+		DuringPlay: {
+			Label: In-world speed / 월드 내 번역 속도
+			Tooltip: Eco limits CPU time. Menu only pauses model work while playing. Full can lower FPS. 메뉴에서는 항상 정상 속도로 번역합니다.
+		}
+
+		LiteralUI: {
+			Label: Special UI / 코드 속 문구
+			Tooltip: Selected versions only. Korean and Japanese.
+		}
+
+		Captions: {
+			Label: Image captions / 이미지 자막
+			Tooltip: Selected scenes in Korean and Japanese. Hold Left Alt to hide.
+		}
+
+		LocalMemory: {
+			Label: Personal overrides / 개인 번역 우선
+			Tooltip: Use matching personal translations stored locally under HaneulOffline.
+		}
+	}
+
+	PlaySpeed: {
+		Tooltip: ""
+
+		Eco: {
+			Label: Eco / 절전
+			Tooltip: ""
+		}
+
+		MenuOnly: {
+			Label: Menu only / 메뉴에서만
+			Tooltip: ""
+		}
+
+		Full: {
+			Label: Full / 최대 속도
+			Tooltip: ""
+		}
+	}
+
+	Destination: {
+		Tooltip: ""
+
+		Korean: {
+			Label: 한국어 (Korean)
+			Tooltip: ""
+		}
+
+		Japanese: {
+			Label: 日本語 (Japanese)
+			Tooltip: ""
+		}
+
+		Chinese: {
+			Label: 简体中文 (Chinese)
+			Tooltip: ""
+		}
+
+		Spanish: {
+			Label: Español (Spanish)
+			Tooltip: ""
+		}
+
+		French: {
+			Label: Français (French)
+			Tooltip: ""
+		}
+
+		German: {
+			Label: Deutsch (German)
+			Tooltip: ""
+		}
+
+		Italian: {
+			Label: Italiano (Italian)
+			Tooltip: ""
+		}
+
+		Portuguese: {
+			Label: Português (Portuguese)
+			Tooltip: ""
+		}
+
+		Russian: {
+			Label: Русский (Russian)
+			Tooltip: ""
+		}
+
+		Polish: {
+			Label: Polski (Polish)
+			Tooltip: ""
+		}
+	}
+}

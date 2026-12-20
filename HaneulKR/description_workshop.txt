@@ -1,0 +1,42 @@
+[h1]Haneul • Offline Mod Translator[/h1]
+[b]한국어 · English · 简体中文[/b]
+
+[h2]하늘 | 모드 자동 번역[/h2]
+영어로 표시되는 모드 아이템, 툴팁, 대사와 설정을 게임 안에서 번역합니다. 새 모드를 추가하면 다음에 모드를 불러올 때 새 문구와 바뀐 문구를 찾습니다. 별도 번역 프로그램, 유료 서비스, API 키가 필요 없습니다.
+
+[b]시작하기[/b]
+[list]
+[*]게임 언어를 English로 설정하세요. 번역할 영문을 읽는 데 필요합니다.
+[*]하늘을 활성화하고 모드를 다시 불러오세요. 기본 번역 언어는 한국어입니다. 다른 언어를 쓰려면 Mod Configuration에서 Target language를 바꾸고 다시 불러오세요.
+[*]처음에는 메뉴에 머물면 더 빠릅니다. 월드에서는 채팅에 /haneul 을 입력해 진행 상황을 확인하세요. 번역 결과는 이 컴퓨터에 저장됩니다.
+[/list]
+[b]한국어 번역[/b]
+적중과 피격, 완전 충전과 발사 중단, 중첩과 재사용 대기시간을 구분하는 규칙과 교정 사전을 사용합니다. 숫자, 변수, 특수 태그와 줄바꿈을 검사합니다. 이미 한국어인 문구는 보존하며 안전하게 처리하기 어려운 문구는 원문으로 남길 수 있습니다. 다른 번역 모드와 겹치면 한쪽만 켜고 비교해 보세요.
+
+[b]범위와 성능[/b]
+모드의 현지화 시스템에 등록된 영문이 주 대상입니다. 본편 한글 패치는 포함하지 않습니다. 코드에 직접 쓴 문구와 그림 자막은 지원하는 일부 모드와 버전에 한해 한국어·일본어로 표시합니다. 왼쪽 Alt를 누르면 자막을 숨깁니다. 화면 전체의 글자를 읽는 기능은 없습니다.
+약 600 MB, Windows x64 클라이언트에서 시험했습니다. 첫 번역에는 CPU와 추가 메모리가 필요합니다. 월드에서 끊김이 있으면 In-world speed를 Menu only로 설정하세요. 고유명사, 농담, 복잡한 전투 조건은 오역되거나 영문이 남을 수 있습니다.
+
+[h2]English | Translate your mods offline[/h2]
+Haneul translates English mod text on your computer. Subscribe once for the language models, glossary and Korean corrections. No additional app, translation account, API key or per-use fee. Client-side only.
+[list]
+[*]Set the game language to English, enable Haneul and reload mods.
+[*]Korean is the default target. Change the target in Mod Configuration and reload for Japanese, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Russian or Polish.
+[*]Stay in the menu for faster initial translation. Type /haneul in world chat to check progress. New and changed strings are processed on reload. The cache stays in your tModLoader save folder.
+[/list]
+Haneul covers localization entries such as items, tooltips, dialogue and settings. It does not replace the base game's language pack. Only selected mod versions support extra UI text and image captions in Korean or Japanese. Hold Left Alt to hide captions. No general OCR.
+
+Tested on Windows x64. About 600 MB. Initial translation uses CPU and RAM. Choose Menu only if you notice stutter. Machine translation can miss names, jokes or conditions. Some strings remain unchanged to preserve formatting. If you report an issue, please include the mod name, version, target language and the affected text. Please leave out personal information.
+
+[h2]简体中文 | 本地模组翻译[/h2]
+只需订阅这一个模组。翻译模型和词典已内置，无需额外软件、API 密钥或付费翻译服务。仅在客户端运行。
+[list]
+[*]请把游戏语言设为 English，启用 Haneul 并重新加载模组。
+[*]默认目标语言为韩语。请在 Mod Configuration 中将目标语言改为 Chinese（简体中文），再重新加载模组。
+[*]首次翻译时停留在主菜单会更快。进入世界后，输入 /haneul 查看进度。重新加载时会检测新增或修改过的文本，结果保存在本机。
+[/list]
+主要翻译模组注册的英文物品名、说明、对话和设置，不包含原版游戏语言包。部分模组的硬编码界面和图片字幕仅支持韩语与日语。按住左 Alt 可隐藏字幕。没有全屏文字识别功能。
+在 Windows x64 上测试，约 600 MB。首次翻译会占用处理器和内存。如有卡顿，请选择 Menu only。机器翻译可能出错，部分原文会保留。
+
+[b]Credits & licenses[/b]
+OPUS-MT by Helsinki-NLP, quantized by teamwon (CC BY 4.0). M2M100 by Facebook AI, quantized by Xenova (MIT). MiN repacked model data and implemented local C# inference. Sources, license notices and changes are included in Licenses/Models.txt. Korean rules and translations were developed with AI assistance. This is an unofficial community mod.

@@ -1,0 +1,13 @@
+Translation assets for Haneul 0.6.3
+English to Korean: OPUS-MT, Helsinki-NLP / Language Technology Research Group at the University of Helsinki.
+https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-ko
+Marian model converted to quantized ONNX by teamwon.
+https://huggingface.co/teamwon/opus-mt-en-ko-onnx/tree/02880a71a90306e381027ce6621e38d262fef479
+Creative Commons Attribution 4.0 International https://creativecommons.org/licenses/by/4.0/
+Credit: J. Tiedemann and S. Thottingal (2020), OPUS-MT – Building open translation services for the World.
+Multilingual: M2M-100 (418M), Facebook AI, Fan et al. (2020) Beyond English-Centric Multilingual Machine Translation.
+https://huggingface.co/facebook/m2m100_418M
+Quantized ONNX conversion by Xenova
+https://huggingface.co/Xenova/m2m100_418M/tree/9c374f0b7aca709787cea97b047bfbbd1559d177
+MIT license, see M2M100.txt.
+MiN extracted and reordered the numeric weight arrays, derived position data and row sums, repacked tokenizer vocabulary and scores, and compressed these data for an independent C# implementation. The package does not contain the original ONNX graphs or an ONNX runtime. No endorsement implied.

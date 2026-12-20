@@ -1,0 +1,10 @@
+Haneul | Offline mod translation • 하늘 | 모드 자동 번역 • 本地模组翻译
+
+Keep the game language set to English. Enable Haneul and reload. The default target is Korean. Choose Japanese, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Russian or Polish under Mod Configuration, then reload. No external programs, API keys or translation fees. Type /haneul for progress. The initial translation runs fastest in the menu. Choose Menu only to reduce CPU use while playing.
+
+게임 언어를 English로 설정하고 하늘을 활성화한 뒤 모드를 다시 불러오세요. 기본 번역 언어는 한국어입니다. 새 모드와 바뀐 영문도 다음에 불러올 때 자동으로 번역합니다. 월드에서 /haneul 명령으로 진행 상황을 확인할 수 있습니다. 첫 번역은 메뉴에서 가장 빠릅니다.
+
+游戏语言请设为 English。启用 Haneul，在 Mod Configuration 选择 Chinese 并重新加载模组。默认翻译为韩语。首次翻译时停留在主菜单会更快。输入 /haneul 查看进度。
+
+Client only. About 600 MB. Tested on Windows x64. Translates English mod localization entries, not base game text. Selected Korean and Japanese UI and caption support. No general OCR. Machine translations may be wrong or incomplete.
+OPUS-MT by Helsinki-NLP / teamwon (CC BY 4.0). M2M100 by Facebook AI / Xenova (MIT). Changes and licenses in Licenses/Models.txt.

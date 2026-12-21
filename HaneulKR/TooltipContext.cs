@@ -26,6 +26,10 @@ internal sealed class TooltipContext {
         if(names.TryGetValue(text,out var prev) && prev!=val)names[text]=null;
         else names[text]=val;
     }
+    // Exact English names only. A collision in this mod's display names is stored
+    // as null so that quest requirements can fall back to the normal translator.
+    internal string QuestName(string owner,string phrase)=>
+        byMod.TryGetValue(owner,out var names) && names.TryGetValue(phrase,out var found) ? found : null;
     internal string Resolve(string key,string original,string value){
         if(value==null||!SafeUse.IsMatch(key)||value.Length<4||!value.Contains(' ')||!Word.IsMatch(value))return value;
         if(!byMod.TryGetValue(key.Split('.',3)[1],out var names))return value;

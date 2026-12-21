@@ -8,8 +8,8 @@ Configs: {
 		}
 
 		BaseGameKorean: {
-			Label: 메뉴 및 본편 아이템 / Korean menus and base items
-			Tooltip: 한국어를 선택하면 본편 메뉴·아이템·효과·NPC 이름을 번역합니다. 다른 본편 한글 패치와 겹치면 꺼 주세요. Korean only. Disable if another pack translates Terraria.
+			Label: 본편 한국어 번역 / Korean for Terraria
+			Tooltip: 한국어를 선택하면 본편 메뉴, 아이템, 효과, NPC 이름과 대사, 낚시 퀘스트, 행복도, 생물 도감을 번역합니다. 다른 본편 한글 패치와 겹치면 꺼 주세요. Korean only. Includes NPC dialogue, quests, happiness and the Bestiary. Disable if another pack translates Terraria.
 		}
 
 		AutoTranslate: {

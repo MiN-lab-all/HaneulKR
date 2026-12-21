@@ -1,10 +1,64 @@
 # 하늘 · Haneul Translator · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.7.0](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.7.0) · [v0.6.3 → v0.7.0](https://github.com/MiN-lab-all/HaneulKR/compare/v0.6.3...v0.7.0)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.7.1](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.7.1) · [v0.7.0 → v0.7.1](https://github.com/MiN-lab-all/HaneulKR/compare/v0.7.0...v0.7.1)
+
+## 0.7.1
+
+[한국어](#한국어) · [English](#english) · [简体中文](#简体中文)
+
+### 한국어
+
+**누가 말하는지, 어디서 무엇을 해야 하는지 더 쉽게 알 수 있습니다.** 가이드의 조언, 간호사의 치료 안내, 낚시꾼의 의뢰에 각 인물의 말투를 살렸습니다. 가라앉은 바다에서 물고기를 낚으라는 지시가 사람을 가리키는 말로 잘못 번역되던 문제도 고쳤습니다.
+
+- **대화와 이름** — 주민 행복도와 거주 조건, 파일런 이용 안내와 생물 도감을 다듬었습니다. 본편과 모드의 NPC 85종에 한글 이름 표기 1,344개를 추가했습니다. 다른 주민을 부르는 대사에도 지원되는 이름을 표시합니다. 저장된 이름과 게임이 판정에 쓰는 값은 유지합니다.
+- **모드별 수정** — 리뎀션의 긴 비명은 연출 시간을 유지하면서 말풍선에 보이는 반복음만 줄였습니다. 파고의 주민 아이템 이름과 인용문을 대사에 맞추고, 칼라미티 등 여러 모드의 대화와 전투 안내를 다듬었습니다.
+- **새 모드 번역** — 일정한 형식의 의뢰에서 대상과 수량, 시간과 장소, 금지 조건과 피격 제한을 구분합니다. 완전히 충전한 상태에서 발사를 멈추는 경우와 발사할 수 없는 경우도 구분합니다.
+- **설정** — 게임 언어는 **English**, 하늘의 번역 언어는 **Korean**으로 두고 모드를 다시 불러오세요. ‘메뉴 및 본편 아이템’의 새 이름은 **본편 한국어 번역**입니다. 본편에 다른 한글 패치를 쓰면 이 옵션을 끌 수 있습니다. 기존 캐시는 그대로 사용할 수 있습니다.
+
+본편과 모드 21개의 관련 문구 14,022개를 검토해 0.7.0에서 원문 그대로였던 2,363개를 한국어로 바꾸고 기존 번역 10,611개를 다듬었습니다. 대사 외에 이름과 짧은 대답, 태그 안의 표시 문구, 관련 안내도 포함한 수치입니다. 일부 스토리 분기나 모드가 직접 그리는 화면에는 영문이나 오역이 남을 수 있습니다.
+
+### English
+
+**Korean dialogue now better reflects who is speaking.** The Guide’s advice, the Nurse’s treatment messages and the Angler’s requests have distinct voices. Fishing quests give clearer directions, including a fix for a line that misread the Sunken Sea as a person.
+
+- **Dialogue and names** — Revised town NPC happiness, housing requirements, pylon messages and Bestiary entries. Added 1,344 Korean name mappings across 85 NPC types, including supported references to other residents in conversation. Saved names and values used for gameplay checks are unchanged.
+- **Mod fixes** — Shortened the visible repetition in a long scream in Mod of Redemption while keeping its timing. Matched NPC item names and quotes in Fargo’s Mutant Mod to the dialogue. Revised dialogue and combat messages in Calamity and other mods.
+- **New mods** — Improved Korean rules for common quest patterns involving targets, quantities, time, location, prohibitions and limits on taking hits. The rules distinguish stopping fire at full charge from being unable to fire at full charge.
+- **Settings** — Keep the game in **English**, select **Korean** in Haneul and reload mods. The former “Korean menus and base items” option is now **Korean for Terraria**. You can turn it off when using another Korean pack for Terraria. Keep your existing cache.
+
+We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still matched the original text in 0.7.0 now have Korean translations, and 10,611 existing translations were revised. These counts include names, short replies, visible text inside tags and related messages. Some story branches and custom interfaces may still contain English or translation errors.
+
+### 简体中文
+
+**本次更新重点改进韩语 NPC 对话。** 向导的建议、护士的治疗提示和渔夫的委托现在更符合各自的口吻。钓鱼任务的地点和条件也更清楚了，例如修正了把沉沦之海误译成人物的错误。
+
+- **对话与姓名** — 润色了居民幸福度、入住条件、晶塔使用提示和生物图鉴的韩语文本。为 85 种 NPC 新增 1,344 条韩语译名，部分对话提到其他居民时也会显示译名。存档中的姓名和游戏判定所用的值保持不变。
+- **模组修正** — 缩短了救赎模组中一段长叫声在对话框里的重复文字，保留原有演出时长。统一了 Fargo 突变模组中居民物品的名称、引语和对应台词，并改进了灾厄等模组的对话和战斗提示。
+- **新模组** — 改进了常见任务句式的韩语翻译，能更好地区分目标、数量、时间、地点、禁止事项和受击限制，也能区分满蓄力时停止射击与满蓄力时无法射击。
+- **设置** — 如需简体中文，请保持游戏语言为 **English**，在 Haneul 的 **Target language** 中选择 **Chinese**，然后重新加载模组。仅在目标语言为韩语时生效的原版翻译选项已更名为 **Korean for Terraria**。无需清除缓存。
+
+本次核对了原版和 21 个模组中的 14,022 条相关文本，为 0.7.0 中仍保留原文的 2,363 条文本补充了韩语翻译，另修订了 10,611 条已有译文。统计包括姓名、简短回答、标签内的显示文字和相关提示。部分剧情分支或模组自行绘制的界面仍可能出现英文或错译。
+
+### 검증 범위 · Test coverage · 验证范围
+
+| Windows x64 · tModLoader 2026.10.3.1 · English → Korean | 0.7.1 |
+| --- | ---: |
+| 대화 표본 · Sampled dialogue lines · 抽查对话 | 96 |
+| 본문과 장소를 조합한 낚시 의뢰 · Fishing quests with location text · 含地点的钓鱼任务 | 53 |
+| 파고 주민 아이템 · Fargo NPC items · Fargo 居民物品 | 43 |
+| 리뎀션 줄바꿈 검사 · Redemption dialogue layout checks · 救赎模组台词换行检查 | 1,112 |
+| 이전 버전 캐시로 번역 · With the 0.7.0 cache · 使用 0.7.0 缓存 | 2.7 s |
+| 캐시 없이 번역 · Without a cache · 无缓存 | 19.2 s |
+
+- 모드 51개와 하늘, 진단 모드로 각 조건을 한 번씩 측정했습니다. 게임 실행과 모드 로딩을 제외한 번역 시간이며 PC와 모드에 따라 달라집니다.
+- One run per condition with 51 mods, Haneul and a diagnostic mod. Timings cover translation only, excluding game startup and mod loading. Results vary by PC and mod list.
+- 使用 51 个模组、Haneul 和一个诊断模组，每种条件各测一次。仅统计翻译耗时，不含游戏启动和模组加载时间。结果因电脑配置和模组组合而异。
+
+---
 
 ## 0.7.0
 
-[한국어](#한국어) · [English](#english) · [简体中文](#简体中文)
+[한국어](#한국어-1) · [English](#english-1) · [简体中文](#简体中文-1)
 
 ### 한국어
 

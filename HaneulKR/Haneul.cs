@@ -132,6 +132,12 @@ public sealed partial class Hangul : ModSystem
             if((a,b) is ("<Unbound>","<미지정>") or ("<Empty>","<비어 있음>") or ("<Leave Blank For Random>","<비워 두면 무작위 생성>"))check="표시";
             // The catalogue has already matched the exact key AND text. A reviewed link
             // must match an existing suffix byte-for-byte. It is never followed by this mod.
+            if(a.StartsWith("<Seth> ",StringComparison.Ordinal) && b.StartsWith("<Seth> ",StringComparison.Ordinal))check=b[7..];
+            if(a.StartsWith("<Spirit> ",StringComparison.Ordinal) && b.StartsWith("<Spirit> ",StringComparison.Ordinal))check=b[9..];
+            if(a.StartsWith("<Menace> ",StringComparison.Ordinal) && b.StartsWith("<Menace> ",StringComparison.Ordinal))check=b[9..];
+            if((a,b) is ("<Message was deleted by staff>","<운영진이 메시지를 삭제했습니다>")
+                or ("<User {0} was banned>","<사용자 {0} 님이 차단되었습니다>")
+                or ("<User {0} was muted>","<사용자 {0} 님의 채팅이 금지되었습니다>"))check=b[1..^1];
             if(check.Contains("//",StringComparison.Ordinal)){
                 foreach(var suffix in FixedLinks)
                     if(a.EndsWith(suffix,StringComparison.Ordinal)&&check.EndsWith(suffix,StringComparison.Ordinal)){check=check[..^suffix.Length];break;}
@@ -140,12 +146,16 @@ public sealed partial class Hangul : ModSystem
                 else if(check.Contains(" // ",StringComparison.Ordinal)&&a.Contains(" // ",StringComparison.Ordinal))
                     check=check.Replace(" // "," ");
             }
+            // The two literal argument names belong to an exact, reviewed usage hint.
+            if(a=="Usage: /dummy <attribute> <value> (case-insensitive)" &&
+               b=="사용법: /dummy <attribute> <value> (대소문자 구분 없음)")
+                check=b.Replace("<attribute> <value>","",StringComparison.Ordinal);
             if(a=="Previously Upgraded World: <{0}> | Recorded Level: <{1}>" && b.Contains("<{0}>") && b.Contains("<{1}>"))
                 check=b.Replace("<{0}>","{0}").Replace("<{1}>","{1}");
         }
         if(Unsafe.IsMatch(TextTokens.ClearFormatting(check)))return false;
         if((a.Contains('\r')||b.Contains('\r')) && !Patterns.Matches(a,@"\r\n|\n|\r").Select(m=>m.Value).SequenceEqual(Patterns.Matches(b,@"\r\n|\n|\r").Select(m=>m.Value)))return false;
-        if(!OperatorsMatch(a,b))return false;
+        if(!NpcText.PreservesScript(a,b)||!OperatorsMatch(a,b))return false;
         if(lang=="ko"&&!personal&&!catalogue&&b.Contains("회사 소개",StringComparison.Ordinal)&&
             !a.Contains("About Us",StringComparison.OrdinalIgnoreCase)&&!a.Contains("company",StringComparison.OrdinalIgnoreCase))return false;
         if((a.Contains('\t')||b.Contains('\t')) && a.Count(c=>c=='\t')!=b.Count(c=>c=='\t'))return false;
@@ -345,6 +355,8 @@ public sealed partial class Hangul : ModSystem
             }
             string Resolve(string key,string raw,string result){
                 if(glossary==null || result==null)return result;
+                string hint=NpcText.FinishHint(key,raw,result);
+                if(hint!=null && Valid(raw,hint)){repaired++;return hint;}
                 if(items.IsTip(key)){
                     string improved=items.Tooltip(raw,result);
                     if(improved!=null && improved!=result && Valid(raw,improved)){result=improved;repaired++;}
@@ -361,12 +373,15 @@ public sealed partial class Hangul : ModSystem
                 if(string.IsNullOrWhiteSpace(v)||v.Length>4096||k==v||k.Length>240||Ignore.Contains(k)||k.StartsWith("Mods.HaneulKR."))continue;
                 bool mod=k.StartsWith("Mods.",StringComparison.Ordinal)&&!k.StartsWith("Mods.ModLoader.",StringComparison.Ordinal);
                 if(!mod&&overrides.Count==0)continue;
-                bool standard=!mod||SafeKey.IsMatch(k);
+                bool standard=!mod||SafeKey.IsMatch(k)||NpcText.Relationship(k);
                 if(!standard && !(catalog!=null&&k.Contains(".Keybinds.",StringComparison.Ordinal)&&k.EndsWith(".DisplayName",StringComparison.Ordinal)))continue;
                 string id=Id(k,v);
+                if(mod && ResidentNames.NameSource(id)){kept++;continue;}
                 if(catalog!=null && mod && !Korean.IsMatch(v) && catalog.Match(id) is string curated) {
                     if(curated.Length==0 || unsupported?.Contains(k)==true){retained++;continue;}
-                    if(Valid(v,curated,catalogue:true)){ready.Enqueue((e,curated));dictionary++;continue;}
+                    if(Valid(v,curated,catalogue:true)||NpcText.VisibleStatus(k,v,curated)){ready.Enqueue((e,curated));dictionary++;continue;}
+                    // Do not let a rejected reviewed script fall through to the model.
+                    if(NpcText.HasScript(v)){retained++;continue;}
                 }
                 if(!standard)continue;
                 if(HexValue.IsMatch(v) && (HexKey.IsMatch(k)||v.TrimStart().StartsWith('#')||v.Length>=6&&v.Any(char.IsAsciiDigit)) || StandaloneId.IsMatch(v)){kept++;continue;}
@@ -394,6 +409,10 @@ public sealed partial class Hangul : ModSystem
                 if(!mods.Contains(owner))continue;
                 current[k]=id;
                 if(lang=="ko"){
+                    string sentence=NpcText.Common(catalog,items,glossary,owner,k,v);
+                    if(sentence!=null && Valid(v,sentence,catalogue:true)){
+                        ready.Enqueue((e,sentence));dictionary++;patternCount++;continue;
+                    }
                     bool isName=items.IsName(k);
                     string known=isName?items.Name(v):items.IsTip(k)?items.Tooltip(v):
                         k.Contains(".NPCs.",StringComparison.Ordinal)&&k.EndsWith(".DisplayName",StringComparison.Ordinal)?catalog.NpcName(v):null;

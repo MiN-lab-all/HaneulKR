@@ -7,6 +7,7 @@ using System.Text;
 using Terraria;
 using Terraria.ModLoader;
 using Mono.Cecil.Cil;
+using MonoMod.Cil;
 
 namespace HaneulKR;
 
@@ -69,7 +70,25 @@ public sealed class LiteralSystem : ModSystem
                         foreach (var text in site.Lines)
                             if (changes.Count(entry => entry.Text == text) != text.Count) return;
                         foreach (var entry in changes)
-                            entry.Instruction.Operand = language == "ja" ? entry.Text.Japanese : entry.Text.Korean;
+                        {
+                            var literal = entry.Instruction;
+                            if (profile.ModName == "Redemption" && site.MethodName == "ModifyTypeName"
+                                && literal.Operand is "'s " or "'s Blood Apparition")
+                            {
+                                // Templates used by menus and bestiaries have no player owner.
+                                // Look at the already-loaded name; never write to a player or NPC.
+                                if (literal.Previous?.OpCode != OpCodes.Ldfld ||
+                                    literal.Previous.Operand is not Mono.Cecil.FieldReference nameField ||
+                                    nameField.DeclaringType.FullName != "Terraria.Player" || nameField.Name != "name" ||
+                                    nameField.FieldType.FullName != "System.String") return;
+                                var c = new ILCursor(il);
+                                c.Goto(literal, MoveType.Before);
+                                c.Emit(OpCodes.Dup);
+                                c.Goto(literal, MoveType.After);
+                                c.EmitDelegate<Func<string,string,string>>(OwnerSuffix);
+                            }
+                            literal.Operand = language == "ja" ? entry.Text.Japanese : entry.Text.Korean;
+                        }
                         count = changes.Count;
                     });
                     if (count != 0) { edits += count; ++methods; }
@@ -81,12 +100,63 @@ public sealed class LiteralSystem : ModSystem
                     Mod.Logger.Warn($"Literal skipped {profile.ModName}/{site.MethodName} ({error.GetType().Name})");
                 }
             }
+            // Only the verified client formatter sees the shorter line. The dialogue
+            // instance keeps all original typewriter frames and its end trigger.
+            if (profile.ModName == "Redemption" && profile.Version == "0.8.0.5010" && language == "ko")
+            {
+                try
+                {
+                    var formatter = target.Code.GetType("Redemption.UI.ChatUI.ChatUI")?.GetMethod(
+                        "FormatText", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public,
+                        null, new[] { typeof(string), typeof(ReLogic.Graphics.DynamicSpriteFont),
+                            typeof(int).MakeByRefType(), typeof(int).MakeByRefType() }, null);
+                    if (formatter?.ReturnType == typeof(string[]))
+                    {
+                        MonoModHooks.Modify(formatter, il =>
+                        {
+                            var c = new ILCursor(il);
+                            c.Emit(OpCodes.Ldarg_0);
+                            c.EmitDelegate<Func<string,string>>(DisplayNozaLine);
+                            c.Emit(OpCodes.Starg, il.Method.Parameters[0]);
+                        });
+                        ++edits;
+                        ++methods;
+                    }
+                    else ++skipped;
+                }
+                catch (Exception ex)
+                {
+                    ++failed;
+                    Mod.Logger.Warn($"Korean NPC formatter unavailable ({ex.GetType().Name})");
+                }
+            }
             if (methods > before) ++modules;
         }
         Mod.Logger.Info($"Literal UI: lang={language}, sites={edits}, methods={methods}, mods={modules}, skipped={skipped}, failed={failed}");
     }
 
     // 해당 tModLoader 설치본에서 검토한 표시 전용 메서드. 원본 DLL에는 쓰지 않는다.
+    private static string OwnerSuffix(string owner, string suffix)
+    {
+        if (!string.IsNullOrEmpty(owner)) return suffix;
+        if (suffix.StartsWith("의 ", StringComparison.Ordinal)) return suffix[2..];
+        return suffix.StartsWith("の", StringComparison.Ordinal) ? suffix[1..] : suffix;
+    }
+
+    private const string NozaKey = "Mods.Redemption.Cutscene.Noza.MidFight4";
+    private static readonly string NozaFull = "안 돼" + new string('애', 236) + "!!!";
+    private static readonly string NozaFit = "안 돼" + new string('애', 118) + "!!!";
+    private static string DisplayNozaLine(string line)
+    {
+        // This is a ten-row bubble. Only accept an exact prefix of our own Korean line.
+        if (line == null || line.Length < 6 || line.Length > NozaFull.Length ||
+            !NozaFull.StartsWith(line, StringComparison.Ordinal) ||
+            Terraria.Localization.Language.GetTextValue(NozaKey) != NozaFull) return line;
+        int total = line.Length - 3;
+        int visible = 3 + (Math.Min(236, total) + 1) / 2 + Math.Max(0, total - 236);
+        return NozaFit[..visible];
+    }
+
     private static IEnumerable<Profile> Catalog()
     {
         yield return new Profile("BetterDialogue", "1.1.7", new Guid("fcf9184f-4a4c-4e7a-9b90-127c05cd2e1d"), new string[] {  }, new Target[]
@@ -301,6 +371,56 @@ public sealed class LiteralSystem : ModSystem
                 }).Where(site => site.Token != 0).ToArray()
             };
         }
+        if(redemption.Version=="0.8.0.5010")
+            redemption=redemption with { Methods=redemption.Methods.Append(
+                new Target(0x060032BF, "Redemption.NPCs.Space.AndroidSitting", "GetChat", new Line[] {
+                        new Line("87721689EE42F4415E4AFE0D0F0A84D4CD837DD0C66635BD0734127EE0E0B5B7", " → ", " → ", 1),
+                        new Line("2D567EB0D07DEC5FA050638200EEE212F19484920AB81A95AF4E5EC620383E63", "성기사 이동 위치: ", "聖騎士の移動先：", 1),
+                        new Line("D076FC1EA82E52ED890FDBD16A127BBDE1F448A0BCF5F4666F5285A2EBEA6076", "병사 이동 위치: ", "兵士の移動先：", 1),
+                        new Line("D93C6814878494108A2C7C4155BB1BAE2001A7484F5EF02D8C1426BB9304CCA9", "학살자 이동 위치: ", "スレイヤーの移動先：", 1),
+                        new Line("5D5F2DFC817C66119643BC863F91B88D257A401DD8C5F7129E0A122B54EA74C1", "함선 이동 위치: ", "艦の移動先：", 1),
+                        new Line("1A950ADFCB74282741AE6696F119BAB8CC1862429861C9DEF89FAF498AF87874", "(둘 다 아주 집중한 듯하다)", "（二人ともかなり集中しているようだ）", 1),
+                        new Line("15381C1AF926CD61A1214491F68A340933F2ED038DD324A0EBE7BC38580027B8", "(스트레스를 받는 듯하다)", "（ストレスを感じているようだ）", 1),
+                        new Line("137F7D30ED329FCDD61E6AA2FA8E9AB909590FDA599D105BD53B1ABDDB4DA191", "(자신만만해 보인다)", "（自信に満ちているようだ）", 1),
+                        new Line("C5EC01FC77B3DE1DEFB9C5121D6B09D87C295E2DA4BC4B7D236CC53190555B3C", "(이기고 있는 듯하다)", "（優勢のようだ）", 1),
+                        new Line("23AD8FE9EA0E2B1C535F7F9A120E65D21308FE900C93621C24F8972A8FC280B7", "(지고 있는 듯하다)", "（劣勢のようだ）", 1),
+                        new Line("DEE10D0A40577FABBEE2170E58D986E7428E116A69AD9910A12475220E0FA674", "체크메이트. 다음 판으로 넘어갑니다.", "チェックメイト。次の対局に移行します。", 1),
+                        new Line("171D101B6C4180ACBF3341B974C8A222C49720A0A2552FF34CF14FD288BBB428", "가짜 킹 슬레이어 감지. 킹 슬레이어에게 경고 전송 중... 메시지 전송 실패.", "偽のキングスレイヤーを検知。キングスレイヤーに警告中… メッセージの送信に失敗しました。", 1),
+                        new Line("F1E1DE6790F52A9C008A167DD8B8A28722EF9F8C53E6E5DF6EBF1AE044F3505E", "로봇, 우리의 4D 체스판을 돌려주십시오.", "ロボット、我々の4Dチェス盤を返してください。", 1),
+                        new Line("BEE55E649563739759C0618E1FFCC2039916185B6597553D73B3A4B532074F0E", "닭, 우리의 4D 체스판을 돌려주십시오.", "ニワトリ、我々の4Dチェス盤を返してください。", 1),
+                        new Line("493C487B90DD8CE71970965C8B854D983EA196914E4AAD8BFC5B89EF759F113F", "인간, 우리의 4D 체스판을 돌려주십시오.", "人間、我々の4Dチェス盤を返してください。", 1),
+                        new Line("4D8F666BDAB8762592094123D67DE5B98C719BF67B383FC91A573DC1864F233F", "(둘 다 짜증이 난 듯하다)", "（二人ともいらだっているようだ）", 1)
+                })).ToArray() };
+        if (redemption.Version == "0.8.0.5010")
+            redemption = redemption with { Methods = redemption.Methods.Concat(new Target[]
+            {
+                new Target(0x060035F8, "Redemption.NPCs.PreHM.Blobble", "ModifyTypeName", new Line[] { new Line("2AB0E6BDB626D2AE71AA2A0E0EB8D6B3DC39123270B785DF8915305ED968EF98", "서블", "サーブル", 1) }),
+                new Target(0x06003D21, "Redemption.NPCs.Kingdom.BloodskullGhost", "ModifyTypeName", new Line[] { new Line("FB2FCE4F9E9C756244D4EE98DB6F01D2F862D235D8D2E5DC8C07B93548622BC1", "의 핏빛 환영", "の血の幻影", 1) }),
+                new Target(0x0600455A, "Redemption.NPCs.Friendly.SpiritSummons.AncientGladestoneGolem_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060045A0, "Redemption.NPCs.Friendly.SpiritSummons.Balvath_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060045B1, "Redemption.NPCs.Friendly.SpiritSummons.BloodAmalgam_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060045C2, "Redemption.NPCs.Friendly.SpiritSummons.BloodGoober_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060045D1, "Redemption.NPCs.Friendly.SpiritSummons.BloodSkeleton_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004635, "Redemption.NPCs.Friendly.SpiritSummons.CorpseWalkerPriest_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004653, "Redemption.NPCs.Friendly.SpiritSummons.Demon_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x0600467F, "Redemption.NPCs.Friendly.SpiritSummons.EpidotrianSkeleton_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004695, "Redemption.NPCs.Friendly.SpiritSummons.ForestNymph_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060046BB, "Redemption.NPCs.Friendly.SpiritSummons.KeepGuardian_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060046DD, "Redemption.NPCs.Friendly.SpiritSummons.KeepPicket_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060046F8, "Redemption.NPCs.Friendly.SpiritSummons.MoonflareSkeleton_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004712, "Redemption.NPCs.Friendly.SpiritSummons.MossyGoliath_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x0600472F, "Redemption.NPCs.Friendly.SpiritSummons.RedDevil_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004740, "Redemption.NPCs.Friendly.SpiritSummons.SkeletonAssassin_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004756, "Redemption.NPCs.Friendly.SpiritSummons.SkeletonDuelist_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x0600476F, "Redemption.NPCs.Friendly.SpiritSummons.SkeletonFlagbearer_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004784, "Redemption.NPCs.Friendly.SpiritSummons.SkeletonNoble_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060047A4, "Redemption.NPCs.Friendly.SpiritSummons.SkeletonWanderer_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x060047C2, "Redemption.NPCs.Friendly.SpiritSummons.SkeletonWarden_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004803, "Redemption.NPCs.Friendly.SpiritSummons.SunkenCaptain_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06004811, "Redemption.NPCs.Friendly.SpiritSummons.SunkenDeckhand_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x0600481E, "Redemption.NPCs.Friendly.SpiritSummons.SunkenParrot_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+                new Target(0x06008CA4, "Redemption.Items.Armor.PostML.FlockKeeper.SpiritSheep", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
+            }).ToArray() };
         yield return redemption;
         yield return new Profile("DragonLens", "2.2", new Guid("6ab97438-5b21-4c10-aad9-cce84c150581"), new string[] { "DragonLensKR" }, new Target[]
         {

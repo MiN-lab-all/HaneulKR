@@ -48,7 +48,7 @@ internal sealed class KoreanCatalog {
         if(k.StartsWith("Mods.ModLoader.",StringComparison.Ordinal))return true;
         int i=k.IndexOf('.');
         if(i<1)return false;
-        return k.AsSpan(0,i) is "Config" or "ItemName" or "ItemTooltip" or "Prefix" or "LegacyTooltip" or "CommonItemTooltip"
+        return k.StartsWith("Net.CannotTeleportToPylonBecause",StringComparison.Ordinal) || NpcText.Native(k,i) || k.AsSpan(0,i) is "Config" or "ItemName" or "ItemTooltip" or "Prefix" or "LegacyTooltip" or "CommonItemTooltip"
             or "NPCName" or "ArmorSetBonus" or "BuffName" or "BuffDescription" or "ProjectileName" or "LegacyMisc"
             or "Game" or "Misc" or "MapObject" or "LegacyChestType" or "LegacyChestType2" or "LegacyDresserType" or "Conditions" or "Bestiary_BiomeText"
             or "Bestiary_Biomes" or "Bestiary_ItemDropConditions" or "WorkshopTags" or "Achievements" or "CreativePowers"

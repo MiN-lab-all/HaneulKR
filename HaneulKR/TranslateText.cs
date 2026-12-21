@@ -44,6 +44,11 @@ internal sealed class TranslateText
     {
         if(lang is not ("ko" or "ja" or "es" or "zh" or "fr" or "de" or "ru" or "pt" or "it" or "pl"))return null;
         if(string.IsNullOrWhiteSpace(text) || text.Length>4096 || text.TrimStart().StartsWith('/'))return null;
+        if(NpcText.HasScript(text)){
+            int remaining=24;
+            string translated=Split(text,Lines,ScriptLine,ref remaining);
+            return translated==text ? null:translated;
+        }
         string exact=Known(text);
         if(exact!=null)return exact==text?null:exact;
         int budget=24;
@@ -94,6 +99,12 @@ internal sealed class TranslateText
     }
 
     static readonly Regex Icons=new(@"^(?:(?:\[(?:i|i/[^:\]]+|item|npc):[^\]]+\]) *)+",Opt);
+    private string ScriptLine(string s,ref int budget){
+        if(s.StartsWith("! ",StringComparison.Ordinal))return s;
+        if(s.StartsWith("- ",StringComparison.Ordinal))return "- "+Line(s[2..],ref budget);
+        return Line(s,ref budget);
+    }
+
     private string Line(string s,ref int budget)
     {
         string result=Known(s);

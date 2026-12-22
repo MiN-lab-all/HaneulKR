@@ -1,10 +1,36 @@
-# 하늘 · Haneul Translator · 更新日志
+# MiN Auto Translator · 변경사항 · Changelog · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.8.0](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.8.0) · [v0.7.1 → v0.8.0](https://github.com/MiN-lab-all/HaneulKR/compare/v0.7.1...v0.8.0)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.8.1](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.8.1) · [v0.8.0 → v0.8.1](https://github.com/MiN-lab-all/HaneulKR/compare/v0.8.0...v0.8.1)
+
+## 0.8.1
+
+### 한국어
+
+모드 이름이 **MiN Auto Translator**로 바뀌었습니다. 모드 목록과 설정에서 새 이름을 찾으세요.
+
+- 기존 창작마당 구독, 설정, 개인 사전은 그대로 유지됩니다. 0.8.0에서 사용하던 번역 캐시와 모델도 그대로 사용합니다.
+- 월드 채팅에서 `/mintranslate`를 입력하면 번역 진행 상황이 표시됩니다. 기존 `/haneul` 명령도 사용할 수 있습니다.
+- 직접 설치한 경우 `HaneulKR.tmod`를 새 파일로 교체하세요. 창작마당 구독자는 별도로 설치할 필요가 없습니다.
+
+### English
+
+The mod is now called **MiN Auto Translator** in the mod list and settings.
+
+- Keep your Workshop subscription, settings and personal dictionary. The translation models and cache are unchanged from 0.8.0.
+- Use `/mintranslate` in world chat to check translation progress. The original `/haneul` command still works.
+- For manual installs, replace `HaneulKR.tmod`. Workshop subscribers can use the existing subscription.
+
+### 简体中文
+
+模组现已更名为 **MiN Auto Translator**，可在模组列表和设置中找到新名称。
+
+- 无需重新订阅。原有设置、个人词典以及 0.8.0 版的翻译模型和缓存均可继续使用。
+- 在世界聊天栏输入 `/mintranslate` 即可查看翻译进度。原来的 `/haneul` 命令仍然有效。
+- 手动安装的玩家请替换 `HaneulKR.tmod`。已在创意工坊订阅的玩家无需另外安装。
 
 ## 0.8.0
 
-[한국어](#한국어) · [English](#english) · [简体中文](#简体中文)
+[v0.8.0](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.8.0) · [v0.7.1 → v0.8.0](https://github.com/MiN-lab-all/HaneulKR/compare/v0.7.1...v0.8.0)
 
 ### 한국어
 

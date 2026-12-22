@@ -28,13 +28,20 @@ public sealed class Options : ModConfig
     [DefaultValue(true),ReloadRequired] public bool LiteralUI=true;
     [DefaultValue(true),ReloadRequired] public bool Captions=true;
 }
-public sealed class StatusCommand : ModCommand
+public class StatusCommand : ModCommand
 {
-    public override string Command=>"haneul";
+    public override string Command=>"mintranslate";
     public override CommandType Type=>CommandType.Chat;
     public override string Description=>"Translation status / 번역 진행 상황";
     public override void Action(CommandCaller caller,string input,string[] args)=>
         caller.Reply(ModContent.GetInstance<Hangul>().Status);
+}
+
+// Keep the original command working for existing players and key bindings.
+public sealed class LegacyStatusCommand : StatusCommand
+{
+    public override string Command=>"haneul";
+    public override string Description=>"Alias for /mintranslate · 번역 진행 상황";
 }
 
 [Autoload(Side=ModSide.Client)]
@@ -73,7 +80,7 @@ public sealed partial class Hangul : ModSystem
         tooltipDirty=false;lastTooltip=Stopwatch.GetTimestamp();
         try{ Invalidate?.Invoke(null,null); }catch{ }
     }
-    public string Status=>lang=="ko"?$"하늘 · 적용 {applied:N0} · 대기 {left:N0} · {note}":$"Haneul [{lang}] · {applied:N0} applied · {left:N0} pending · {note}";
+    public string Status=>lang=="ko"?$"MiN 모드 자동 번역 · 적용 {applied:N0} · 대기 {left:N0} · {note}":$"MiN Auto Translator [{lang}] · {applied:N0} applied · {left:N0} pending · {note}";
     // 창이 비활성화된 동안 입력 훅이 생략되더라도 첫 메뉴에서 시작한다.
     public override void PostSetupRecipes(){
         recipesReady=true;
@@ -166,7 +173,7 @@ public sealed partial class Hangul : ModSystem
         var pacing=new PlayPacing(()=>inWorld,()=>speed==PlaySpeed.MenuOnly,speed==PlaySpeed.Eco);
         var runner=new TranslationFactory(Mod,folder,settings,progress,pacing);
         worker=new Thread(()=>runner.Run(entries,available,moddedItems,unsupported,ct)) {
-            IsBackground=true,Name="Haneul offline",Priority=ThreadPriority.BelowNormal
+            IsBackground=true,Name="MiN Auto Translator offline",Priority=ThreadPriority.BelowNormal
         };
         worker.Start();
     }

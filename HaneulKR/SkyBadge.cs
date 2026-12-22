@@ -75,7 +75,7 @@ public sealed class SkyBadge : ModSystem
         }catch(Exception){
             stopped=true;
             if(leaf!=null)leaf.Atlas=null;
-            Mod.Logger.Warn("Using static Haneul icon on this version of the mod manager.");
+            Mod.Logger.Warn("Using static MiN Auto Translator icon on this version of the mod manager.");
         }
     }
 }

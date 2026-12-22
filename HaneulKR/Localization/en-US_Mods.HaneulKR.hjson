@@ -1,6 +1,6 @@
 Configs: {
 	Options: {
-		DisplayName: Haneul • 오프라인 번역
+		DisplayName: MiN Auto Translator • 모드 자동 번역
 
 		TargetLanguage: {
 			Label: Target language / 번역 언어

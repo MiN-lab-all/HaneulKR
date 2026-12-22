@@ -1,4 +1,4 @@
-Translation assets for Haneul 0.8.0
+Translation assets for MiN Auto Translator 0.8.1
 
 English to Korean
 OPUS-MT by Helsinki-NLP / Language Technology Research Group at the University of Helsinki.

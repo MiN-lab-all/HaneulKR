@@ -124,7 +124,7 @@ internal sealed class InferenceScheduler
             for(int i=1;i<workers.Count;i++){
                 int slot=i;
                 var worker=new Thread(()=>Work(slot)){
-                    Name="Haneul menu "+slot,IsBackground=true,Priority=ThreadPriority.BelowNormal
+                    Name="MiN Auto Translator menu "+slot,IsBackground=true,Priority=ThreadPriority.BelowNormal
                 };
                 worker.Start();
                 threads.Add(worker);

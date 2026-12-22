@@ -1,6 +1,6 @@
 # 하늘 · Haneul Translator · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [GitHub Releases](https://github.com/MiN-lab-all/HaneulKR/releases)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.8.0](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.8.0) · [v0.7.1 → v0.8.0](https://github.com/MiN-lab-all/HaneulKR/compare/v0.7.1...v0.8.0)
 
 ## 0.8.0
 

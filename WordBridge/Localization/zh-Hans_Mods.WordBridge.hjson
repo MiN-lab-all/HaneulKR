@@ -1,0 +1,118 @@
+Configs: {
+	Options: {
+		DisplayName: WordBridge • 模组翻译
+
+		TargetLanguage: {
+			Label: 目标语言
+			Tooltip: 请先将游戏语言设为 English，再在此选择简体中文并重新加载模组。游戏语言为中文时，自动翻译不会启动。
+		}
+
+		BaseGameKorean: {
+			Label: 原版韩语翻译
+			Tooltip: 仅在目标语言为韩语时翻译支持的原版菜单、物品、NPC 名称与对话、钓鱼任务、幸福度和生物图鉴。若与其他韩语汉化包冲突，可关闭此选项。
+		}
+
+		AutoTranslate: {
+			Label: 后台自动翻译
+			Tooltip: 游玩时使用本机 CPU 翻译。关闭后仅使用词典和已保存的译文。
+		}
+
+		MenuWorkers: {
+			Label: 主菜单翻译线程数
+			Tooltip: 0 为自动，1 至 8 为手动。线程越多，CPU 占用可能越高。进入世界后仅使用一个线程翻译新文本。
+		}
+
+		DuringPlay: {
+			Label: 世界内翻译速度
+			Tooltip: 省电模式会限制 CPU 使用时间。选择“仅在菜单中”可在游玩时暂停模型翻译。全速模式可能降低帧率。主菜单中的翻译速度不受影响。
+		}
+
+		LiteralUI: {
+			Label: 硬编码界面文本
+			Tooltip: 仅适用于部分模组版本，只支持韩语和日语。
+		}
+
+		Captions: {
+			Label: 图片字幕
+			Tooltip: 仅在部分场景中显示韩语或日语字幕。按住左 Alt 键隐藏字幕。
+		}
+
+		LocalMemory: {
+			Label: 优先使用个人译文
+			Tooltip: 优先使用本机 WordBridgeOffline 文件夹中与原文匹配的个人译文。
+		}
+	}
+
+	PlaySpeed: {
+		Tooltip: ""
+
+		Eco: {
+			Label: 省电
+			Tooltip: ""
+		}
+
+		MenuOnly: {
+			Label: 仅在菜单中
+			Tooltip: ""
+		}
+
+		Full: {
+			Label: 全速
+			Tooltip: ""
+		}
+	}
+
+	Destination: {
+		Tooltip: ""
+
+		Korean: {
+			Label: 韩语 (Korean)
+			Tooltip: ""
+		}
+
+		Japanese: {
+			Label: 日语 (Japanese)
+			Tooltip: ""
+		}
+
+		Chinese: {
+			Label: 简体中文 (Chinese)
+			Tooltip: ""
+		}
+
+		Spanish: {
+			Label: 西班牙语 (Spanish)
+			Tooltip: ""
+		}
+
+		French: {
+			Label: 法语 (French)
+			Tooltip: ""
+		}
+
+		German: {
+			Label: 德语 (German)
+			Tooltip: ""
+		}
+
+		Italian: {
+			Label: 意大利语 (Italian)
+			Tooltip: ""
+		}
+
+		Portuguese: {
+			Label: 葡萄牙语 (Portuguese)
+			Tooltip: ""
+		}
+
+		Russian: {
+			Label: 俄语 (Russian)
+			Tooltip: ""
+		}
+
+		Polish: {
+			Label: 波兰语 (Polish)
+			Tooltip: ""
+		}
+	}
+}

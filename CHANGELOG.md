@@ -1,36 +1,52 @@
-# MiN Auto Translator · 변경사항 · Changelog · 更新日志
+# 말다리 | WordBridge | 模组翻译 · 변경사항 · Changelog · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.8.1](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.8.1) · [v0.8.0 → v0.8.1](https://github.com/MiN-lab-all/HaneulKR/compare/v0.8.0...v0.8.1)
+[v0.8.2](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.2) · [v0.8.1 → v0.8.2](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.1...v0.8.2)
 
-## 0.8.1
+## 0.8.2
+
+[WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge.tmod) · [모델 포함 소스 · Full source with models · 完整源码和模型](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge-0.8.2-source.zip) · [SHA-256](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/SHA256SUMS.txt)
 
 ### 한국어
 
-모드 이름이 **MiN Auto Translator**로 바뀌었습니다. 모드 목록과 설정에서 새 이름을 찾으세요.
+**말다리 0.8.2**부터 표시 이름과 내부 식별자, 설치 파일, 설정 폴더와 명령어가 바뀌었습니다.
 
-- 기존 창작마당 구독, 설정, 개인 사전은 그대로 유지됩니다. 0.8.0에서 사용하던 번역 캐시와 모델도 그대로 사용합니다.
-- 월드 채팅에서 `/mintranslate`를 입력하면 번역 진행 상황이 표시됩니다. 기존 `/haneul` 명령도 사용할 수 있습니다.
-- 직접 설치한 경우 `HaneulKR.tmod`를 새 파일로 교체하세요. 창작마당 구독자는 별도로 설치할 필요가 없습니다.
+- 기존 창작마당 구독만으로는 말다리로 전환되지 않습니다. 설치 파일을 받은 뒤 기존 번역 모드를 끄고 말다리만 켜세요. 두 버전을 함께 켜면 말다리가 대기합니다.
+- 월드 채팅에서 `/wordbridge` 명령으로 내 번역 진행 상황을 확인하세요. 이전 명령은 말다리에 등록되지 않습니다.
+- 새 파일이 없을 때 이전 설정과 개인 사전, 호환되는 캐시를 복사합니다. 기존 파일을 덮어쓰지 않습니다. 번역 모델은 0.8.1과 같습니다.
+- 한국어 문구 32건을 다듬었습니다. 북극곰 발의 공격 묘사, 매직 스토리지 검색법, 레시피 브라우저의 필수 모드 안내를 고쳤습니다. 새 모드에서도 색상 태그 안의 `@ModName` 같은 영문 식별자를 보호합니다.
+- 말다리를 설치하지 않은 전용 서버와 다른 플레이어를 포함해 한 PC에서 2인 접속, 재접속, 일반 채팅과 모드 아이템 동기화를 확인했습니다. Steam 친구 초대와 외부 인터넷 환경은 시험하지 않았습니다.
 
 ### English
 
-The mod is now called **MiN Auto Translator** in the mod list and settings.
+**WordBridge 0.8.2** changes the display name, internal ID, package, settings paths and status command.
 
-- Keep your Workshop subscription, settings and personal dictionary. The translation models and cache are unchanged from 0.8.0.
-- Use `/mintranslate` in world chat to check translation progress. The original `/haneul` command still works.
-- For manual installs, replace `HaneulKR.tmod`. Workshop subscribers can use the existing subscription.
+- Your old Workshop subscription does not switch automatically. Install the new file. Disable the previous translator before enabling WordBridge. WordBridge stays idle if both are active.
+- Type `/wordbridge` in world chat to check local progress. WordBridge does not register the old commands.
+- Missing settings, personal dictionaries and compatible caches are copied from the previous installation. Existing files are kept. The models are unchanged from 0.8.1.
+- Refined 32 Korean strings, including the Arctic Bear Paw tooltip, Magic Storage search syntax and a Recipe Browser dependency prompt. English `@handles` inside color tags are now protected in new mods, too.
+- We verified two-player connections, reconnection, regular chat and mod item synchronization on one PC. The dedicated server and the other player ran without WordBridge. Steam invites and internet play are untested.
 
 ### 简体中文
 
-模组现已更名为 **MiN Auto Translator**，可在模组列表和设置中找到新名称。
+**WordBridge 0.8.2** 更新了显示名称、内部名称、安装文件、设置路径和进度命令。
 
-- 无需重新订阅。原有设置、个人词典以及 0.8.0 版的翻译模型和缓存均可继续使用。
-- 在世界聊天栏输入 `/mintranslate` 即可查看翻译进度。原来的 `/haneul` 命令仍然有效。
-- 手动安装的玩家请替换 `HaneulKR.tmod`。已在创意工坊订阅的玩家无需另外安装。
+- 旧版订阅不会自动更新为 WordBridge。请下载新版文件，请先停用旧版翻译模组，再启用 WordBridge。两者同时启用时，WordBridge 将暂停翻译。
+- 在世界聊天栏输入 `/wordbridge` 即可查看本机翻译进度。WordBridge 不再提供旧命令。
+- 仅在新文件不存在时，才会从旧版复制设置、个人词典和兼容的缓存。已有文件不会被覆盖。翻译模型与 0.8.1 相同。
+- 改进了 32 条韩语译文，包括北极熊爪的说明、Magic Storage 搜索语法和 Recipe Browser 的前置模组提示。新模组颜色标签中的`@ModName` 等英文标记 也会受到保护。
+- 在同一台电脑上完成了双人连接、重新加入、聊天和模组物品同步测试。专用服务器和另一名玩家均未安装 WordBridge。尚未测试 Steam 好友邀请和外网联机。
+
+## 0.8.1
+
+[0.8.1 당시 안내 · Original release notes · 当时的更新说明](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.1)
+
+- 표시 이름을 변경하고 이전 상태 명령과의 호환성을 유지했습니다. 0.8.0의 번역 모델과 캐시는 그대로 사용했습니다.
+- The display name changed. This version kept the original status command, models and cache from 0.8.0.
+- 更新了显示名称，保留了原有的进度命令，并沿用了 0.8.0 的模型和缓存。
 
 ## 0.8.0
 
-[v0.8.0](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.8.0) · [v0.7.1 → v0.8.0](https://github.com/MiN-lab-all/HaneulKR/compare/v0.7.1...v0.8.0)
+[v0.8.0](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.0) · [v0.7.1 → v0.8.0](https://github.com/MiN-lab-all/WordBridge/compare/v0.7.1...v0.8.0)
 
 ### 한국어
 
@@ -41,8 +57,6 @@ The mod is now called **MiN Auto Translator** in the mod list and settings.
 - **모드별 교정**으로 Calamity Overhaul의 테라 칼날 투사체 설명, Split의 후방 방어 효과, Mod of Redemption의 감전과 이동 속도 설명을 다듬었습니다.
 - **첫 번역**에 걸리는 시간을 줄였습니다. 기존 결과를 문구와 용도에 맞춰 찾아 쓰고, 메뉴에서 작업을 나눠 처리합니다. 새 한국어 모델은 처음 한 번 다시 번역합니다. 기존 캐시와 개인 사전은 지우지 마세요.
 
-Steam에서 구독했다면 별도 파일을 설치할 필요가 없습니다. 게임 언어를 **English**, 번역 언어를 **Korean**으로 설정하고 모드를 다시 불러오세요. 다른 본편 한글 패치를 쓰면 하늘의 **본편 한국어 번역**을 끌 수 있습니다. 월드 채팅에 `/haneul`을 입력하면 진행 상황이 표시됩니다.
-
 ### English
 
 **The English-to-Korean model now uses game context to distinguish NPC dialogue from item descriptions, including in newly installed mods.** Translation runs on your computer. No extra app or API key is required.
@@ -51,8 +65,6 @@ Steam에서 구독했다면 별도 파일을 설치할 필요가 없습니다. �
 - Dialogue can use the speaker’s tone and preceding text. Menu labels use nearby choices for context. Additional checks protect world seed capitalization and leading zeros, tags, placeholders and line breaks.
 - Corrected Korean descriptions for Terra Blade projectiles in Calamity Overhaul, protection from rear attacks in Split, and the interaction between electric shocks and movement speed in Mod of Redemption.
 - Context-aware lookup and smaller batches in the menu reduce the initial wait. The new Korean model builds its own cache on first use. Keep your existing cache and personal dictionary.
-
-Use the Workshop subscription or the `.tmod` file, one install method per client. Keep the game in **English**, choose **Target language** in Haneul and reload mods. If you use a separate Korean pack for Terraria, turn off **Korean for Terraria**. Type `/haneul` in world chat to check progress.
 
 ### 简体中文
 
@@ -63,8 +75,6 @@ Use the Workshop subscription or the `.tmod` file, one install method per client
 - 修正了 Calamity Overhaul 中泰拉刃的射弹说明、Split 中背后受袭时的防御效果，以及 Mod of Redemption 中触电与移动速度的关系。
 - 根据文本及其用途复用译文，并在菜单中分批处理，缩短了首次翻译的等待时间。新版韩语模型会单独建立缓存，无需清除原有缓存或个人词典。
 
-已订阅创意工坊的玩家无需另行安装。请将游戏语言设为 **English**，在 Haneul 的 **Target language** 中选择 **Chinese** 后重新加载模组。在世界聊天栏输入 `/haneul` 可查看进度。
-
 ### 측정 결과 · Local tests · 本机测试
 
 | 한국어 번역 · Korean translation · 韩语翻译 | 0.7.1 | 0.8.0 |
@@ -73,9 +83,9 @@ Use the Workshop subscription or the `.tmod` file, one install method per client
 | 게임 실행부터 완료까지 · Launch to ready · 启动至完成 | 94.21 s | 76.97 s |
 | 소형 모드 추가 · Adding a small mod · 新增小型模组 | 4.23 s | 2.56 s |
 
-- Windows x64, 60 Hz. 기존 모드 51개에 하늘과 측정용 모드를 더했습니다. 첫 두 행은 번역 캐시 없이 4회씩, 마지막 행은 영문 136개를 추가해 3회씩 잰 중앙값입니다. 첫 행과 마지막 행은 메뉴에서 번역 상태를 처음 확인한 시점부터 반영이 끝날 때까지입니다.
-- Windows x64 at 60 Hz, 51 mods plus Haneul and a test mod. Medians of four runs per version with an empty translation cache, and three runs with 136 new strings. The first and last rows measure time from the first observed translation status in the menu to completion.
-- Windows x64，60 Hz，51 个模组另加 Haneul 和测试模组。前两项为清空翻译缓存后各测试 4 次的中位数，最后一项为新增 136 条英文文本后各测试 3 次的中位数。第一项和最后一项从在菜单中首次检测到翻译状态计时，直至译文显示完毕。
+- Windows x64, 60 Hz. 기존 모드 51개에 번역기와 측정용 모드를 더했습니다. 첫 두 행은 번역 캐시 없이 4회씩, 마지막 행은 영문 136개를 추가해 3회씩 잰 중앙값입니다. 첫 행과 마지막 행은 메뉴에서 번역 상태를 처음 확인한 시점부터 반영이 끝날 때까지입니다.
+- Windows x64 at 60 Hz, 51 mods plus the translator and a test mod. Medians of four runs per version with an empty translation cache, and three runs with 136 new strings. The first and last rows measure time from the first observed translation status in the menu to completion.
+- Windows x64，60 Hz，51 个模组另加 翻译模组 和测试模组。前两项为清空翻译缓存后各测试 4 次的中位数，最后一项为新增 136 条英文文本后各测试 3 次的中位数。第一项和最后一项从在菜单中首次检测到翻译状态计时，直至译文显示完毕。
 
 **한계 · Limitations · 局限**
 
@@ -108,7 +118,7 @@ One warm run showed three frame intervals of 266–340 ms after translation fini
 - **대화와 이름** — 주민 행복도와 거주 조건, 파일런 이용 안내와 생물 도감을 다듬었습니다. 본편과 모드의 NPC 85종에 한글 이름 표기 1,344개를 추가했습니다. 다른 주민을 부르는 대사에도 지원되는 이름을 표시합니다. 저장된 이름과 게임이 판정에 쓰는 값은 유지합니다.
 - **모드별 수정** — 리뎀션의 긴 비명은 연출 시간을 유지하면서 말풍선에 보이는 반복음만 줄였습니다. 파고의 주민 아이템 이름과 인용문을 대사에 맞추고, 칼라미티 등 여러 모드의 대화와 전투 안내를 다듬었습니다.
 - **새 모드 번역** — 일정한 형식의 의뢰에서 대상과 수량, 시간과 장소, 금지 조건과 피격 제한을 구분합니다. 완전히 충전한 상태에서 발사를 멈추는 경우와 발사할 수 없는 경우도 구분합니다.
-- **설정** — 게임 언어는 **English**, 하늘의 번역 언어는 **Korean**으로 두고 모드를 다시 불러오세요. ‘메뉴 및 본편 아이템’의 새 이름은 **본편 한국어 번역**입니다. 본편에 다른 한글 패치를 쓰면 이 옵션을 끌 수 있습니다. 기존 캐시는 그대로 사용할 수 있습니다.
+- **설정** — 게임 언어는 **English**, 번역 언어는 **Korean**으로 두고 모드를 다시 불러오세요. ‘메뉴 및 본편 아이템’의 새 이름은 **본편 한국어 번역**입니다. 본편에 다른 한글 패치를 쓰면 이 옵션을 끌 수 있습니다. 기존 캐시는 그대로 사용할 수 있습니다.
 
 본편과 모드 21개의 관련 문구 14,022개를 검토해 0.7.0에서 원문 그대로였던 2,363개를 한국어로 바꾸고 기존 번역 10,611개를 다듬었습니다. 대사 외에 이름과 짧은 대답, 태그 안의 표시 문구, 관련 안내도 포함한 수치입니다. 일부 스토리 분기나 모드가 직접 그리는 화면에는 영문이나 오역이 남을 수 있습니다.
 
@@ -119,7 +129,7 @@ One warm run showed three frame intervals of 266–340 ms after translation fini
 - **Dialogue and names** — Revised town NPC happiness, housing requirements, pylon messages and Bestiary entries. Added 1,344 Korean name mappings across 85 NPC types, including supported references to other residents in conversation. Saved names and values used for gameplay checks are unchanged.
 - **Mod fixes** — Shortened the visible repetition in a long scream in Mod of Redemption while keeping its timing. Matched NPC item names and quotes in Fargo’s Mutant Mod to the dialogue. Revised dialogue and combat messages in Calamity and other mods.
 - **New mods** — Improved Korean rules for common quest patterns involving targets, quantities, time, location, prohibitions and limits on taking hits. The rules distinguish stopping fire at full charge from being unable to fire at full charge.
-- **Settings** — Keep the game in **English**, select **Korean** in Haneul and reload mods. The former “Korean menus and base items” option is now **Korean for Terraria**. You can turn it off when using another Korean pack for Terraria. Keep your existing cache.
+- **Settings** — Keep the game in **English**, select **Korean** in the mod settings and reload mods. The former “Korean menus and base items” option is now **Korean for Terraria**. You can turn it off when using another Korean pack for Terraria. Keep your existing cache.
 
 We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still matched the original text in 0.7.0 now have Korean translations, and 10,611 existing translations were revised. These counts include names, short replies, visible text inside tags and related messages. Some story branches and custom interfaces may still contain English or translation errors.
 
@@ -130,7 +140,7 @@ We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still
 - **对话与姓名** — 润色了居民幸福度、入住条件、晶塔使用提示和生物图鉴的韩语文本。为 85 种 NPC 新增 1,344 条韩语译名，部分对话提到其他居民时也会显示译名。存档中的姓名和游戏判定所用的值保持不变。
 - **模组修正** — 缩短了救赎模组中一段长叫声在对话框里的重复文字，保留原有演出时长。统一了 Fargo 突变模组中居民物品的名称、引语和对应台词，并改进了灾厄等模组的对话和战斗提示。
 - **新模组** — 改进了常见任务句式的韩语翻译，能更好地区分目标、数量、时间、地点、禁止事项和受击限制，也能区分满蓄力时停止射击与满蓄力时无法射击。
-- **设置** — 如需简体中文，请保持游戏语言为 **English**，在 Haneul 的 **Target language** 中选择 **Chinese**，然后重新加载模组。仅在目标语言为韩语时生效的原版翻译选项已更名为 **Korean for Terraria**。无需清除缓存。
+- **设置** — 如需简体中文，请保持游戏语言为 **English**，在 翻译模组 的 **Target language** 中选择 **Chinese**，然后重新加载模组。仅在目标语言为韩语时生效的原版翻译选项已更名为 **Korean for Terraria**。无需清除缓存。
 
 本次核对了原版和 21 个模组中的 14,022 条相关文本，为 0.7.0 中仍保留原文的 2,363 条文本补充了韩语翻译，另修订了 10,611 条已有译文。统计包括姓名、简短回答、标签内的显示文字和相关提示。部分剧情分支或模组自行绘制的界面仍可能出现英文或错译。
 
@@ -145,9 +155,9 @@ We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still
 | 이전 버전 캐시로 번역 · With the 0.7.0 cache · 使用 0.7.0 缓存 | 2.7 s |
 | 캐시 없이 번역 · Without a cache · 无缓存 | 19.2 s |
 
-- 모드 51개와 하늘, 진단 모드로 각 조건을 한 번씩 측정했습니다. 게임 실행과 모드 로딩을 제외한 번역 시간이며 PC와 모드에 따라 달라집니다.
-- One run per condition with 51 mods, Haneul and a diagnostic mod. Timings cover translation only, excluding game startup and mod loading. Results vary by PC and mod list.
-- 使用 51 个模组、Haneul 和一个诊断模组，每种条件各测一次。仅统计翻译耗时，不含游戏启动和模组加载时间。结果因电脑配置和模组组合而异。
+- 모드 51개와 번역기, 진단 모드로 각 조건을 한 번씩 측정했습니다. 게임 실행과 모드 로딩을 제외한 번역 시간이며 PC와 모드에 따라 달라집니다.
+- One run per condition with 51 mods, the translator and a diagnostic mod. Timings cover translation only, excluding game startup and mod loading. Results vary by PC and mod list.
+- 使用 51 个模组、翻译模组 和一个诊断模组，每种条件各测一次。仅统计翻译耗时，不含游戏启动和模组加载时间。结果因电脑配置和模组组合而异。
 
 ---
 
@@ -157,7 +167,7 @@ We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still
 
 ### 한국어
 
-**메인 메뉴와 본편 아이템도 한국어로 볼 수 있습니다.** 게임 언어는 **English**, 하늘의 번역 언어는 **Korean**으로 두세요. 다른 본편 한글 패치를 사용한다면 하늘 설정에서 **메뉴 및 본편 아이템**을 끄고 모드를 다시 불러오세요. 기존 번역 캐시는 지울 필요가 없습니다.
+**메인 메뉴와 본편 아이템도 한국어로 볼 수 있습니다.** 게임 언어는 **English**, 번역 언어는 **Korean**으로 두세요. 다른 본편 한글 패치를 사용한다면 번역 모드 설정에서 **메뉴 및 본편 아이템**을 끄고 모드를 다시 불러오세요. 기존 번역 캐시는 지울 필요가 없습니다.
 
 - **본편과 tModLoader** — ‘싱글 플레이어’, ‘멀티플레이어’ 등 메뉴와 본편 아이템 이름·설명, 접두사, 일부 버프·NPC 이름, 로딩 도움말과 이벤트 안내를 번역합니다. 이 기능은 번역 언어가 한국어일 때 기본으로 켜집니다.
 - **모드 아이템** — 키카사의 별도 장비 패널과 게임 중 이름이 조합되는 깃발·탐지기에서 영문이 남는 문제를 고쳤습니다. 일부 모드가 내부에서 비교하는 값은 유지하고 화면에 표시할 때만 번역합니다.
@@ -168,18 +178,18 @@ We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still
 
 ### English
 
-**Korean now covers the main menu and Terraria items.** Keep the game language set to **English** and select **Korean** in Haneul. If you already use a Korean pack for Terraria, disable **Korean menus and base items** and reload mods. You can keep your existing cache.
+**Korean now covers the main menu and Terraria items.** Keep the game language set to **English** and select **Korean** in the mod settings. If you already use a Korean pack for Terraria, disable **Korean menus and base items** and reload mods. You can keep your existing cache.
 
 - **Terraria and tModLoader** — Added Korean text for menus including Single Player and Multiplayer, item names and tooltips, prefixes, some buffs and NPC names, loading tips and event messages. This option is on by default when Korean is selected.
 - **Mod items** — Fixed English text in Kikasa’s custom equipment panel and names assembled at runtime for banners and detectors. Where mods rely on the original text internally, selected fixes apply only when the text is displayed.
 - **Combat and compatibility** — Clarified equipment effects, triggers and damage ratios. Corrections that depend on a specific mod build apply only to that build. Gameplay values and effects are unchanged.
-- **New mods and speed** — Haneul checks known names and tooltip patterns before running the translation model. This reduces model calls and helps preserve numbers, placeholders, tags and existing Korean text.
+- **New mods and speed** — The translator checks known names and tooltip patterns before running the translation model. This reduces model calls and helps preserve numbers, placeholders, tags and existing Korean text.
 
 **Test results** — With the same 51 mods, initial translation took 34.8 s, down from 59.0 s. Of 14,760 item names, the count without Hangul fell from 5,718 to 37. This counts script coverage, including acronyms and internal keys. It does not measure accuracy. Some dialogue, live news, custom UI and text in images may still be in English or contain errors.
 
 ### 简体中文
 
-**新增主菜单和原版物品的韩语翻译。** 如需将模组翻译成简体中文，请保持游戏语言为 **English**，在 Haneul 的 **Target language** 中选择 **Chinese**，然后重新加载模组。无需清除现有缓存。
+**新增主菜单和原版物品的韩语翻译。** 如需将模组翻译成简体中文，请保持游戏语言为 **English**，在 翻译模组 的 **Target language** 中选择 **Chinese**，然后重新加载模组。无需清除现有缓存。
 
 - **原版和 tModLoader** — 目标语言为韩语时，默认翻译单人游戏、多人游戏等菜单，以及原版物品名称与说明、前缀、部分增益和 NPC 名称、加载提示及事件消息。使用其他韩语语言包时，可关闭 **Korean menus and base items** 并重新加载模组。
 - **模组物品** — 修复了韩语模式下 Kikasa 装备面板、动态生成的旗帜和探测器名称中夹杂英文的问题。部分模组靠原文进行内部判断，此时只在显示时替换文字。
@@ -195,6 +205,6 @@ We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still
 | 첫 번역 · Initial translation · 首次翻译 | 59.007 s | 34.812 s |
 | 소형 모드 모의 시험 · 84 test strings · 84 条模拟文本 | 0.973 s | 0.599 s |
 
-- 사용자 모드 51개와 하늘, 동일한 진단 모드를 사용해 캐시와 개인 번역 없이 버전별 1회 측정했습니다. 소형 시험은 각 3회의 중앙값입니다. 게임 시작과 모드 로딩 시간은 제외했으며 PC와 모드 구성에 따라 결과가 달라집니다.
-- One run per version with the same 51 mods, Haneul and a diagnostic mod, with no cache or personal translations. The small test reports the median of three runs per version. Timings exclude game startup and mod loading. Results vary by PC and mod list.
-- 两个版本均使用相同的 51 个模组、Haneul 和一个诊断模组，在无缓存、无个人翻译数据的环境下各测一次。小型测试取各三次的中位数。用时不含游戏启动与模组加载，实际结果因电脑配置和模组组合而异。
+- 사용자 모드 51개와 번역기, 동일한 진단 모드를 사용해 캐시와 개인 번역 없이 버전별 1회 측정했습니다. 소형 시험은 각 3회의 중앙값입니다. 게임 시작과 모드 로딩 시간은 제외했으며 PC와 모드 구성에 따라 결과가 달라집니다.
+- One run per version with the same 51 mods, the translator and a diagnostic mod, with no cache or personal translations. The small test reports the median of three runs per version. Timings exclude game startup and mod loading. Results vary by PC and mod list.
+- 两个版本均使用相同的 51 个模组、翻译模组 和一个诊断模组，在无缓存、无个人翻译数据的环境下各测一次。小型测试取各三次的中位数。用时不含游戏启动与模组加载，实际结果因电脑配置和模组组合而异。

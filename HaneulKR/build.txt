@@ -1,7 +1,0 @@
-displayName = MiN Auto Translator | 자동 번역 | 自动翻译
-author = MiN
-version = 0.8.1
-side = Client
-includeSource = false
-hideCode = false
-

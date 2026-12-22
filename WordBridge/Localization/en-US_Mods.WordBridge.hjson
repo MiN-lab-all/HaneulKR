@@ -1,0 +1,118 @@
+Configs: {
+	Options: {
+		DisplayName: 말다리 • WordBridge
+
+		TargetLanguage: {
+			Label: Target language / 번역 언어
+			Tooltip: Keep Terraria set to English and reload after changes. 게임 언어는 영어로 두고 변경 후 모드를 다시 불러오세요.
+		}
+
+		BaseGameKorean: {
+			Label: 본편 한국어 번역 / Korean for Terraria
+			Tooltip: 한국어를 선택하면 본편 메뉴, 아이템, 효과, NPC 이름과 대사, 낚시 퀘스트, 행복도, 생물 도감을 번역합니다. 다른 본편 한글 패치와 겹치면 꺼 주세요. Korean only. Includes NPC dialogue, quests, happiness and the Bestiary. Disable if another pack translates Terraria.
+		}
+
+		AutoTranslate: {
+			Label: Background translation / 자동 번역
+			Tooltip: Disable to use the glossary and cached translations only. 끄면 사전과 저장된 번역만 적용합니다.
+		}
+
+		MenuWorkers: {
+			Label: Menu workers / 메뉴 번역 작업 수
+			Tooltip: 0 = Auto, 1 to 8 = manual. More workers can increase CPU usage. 월드에서는 한 작업자만 새 문장을 처리합니다.
+		}
+
+		DuringPlay: {
+			Label: In-world speed / 월드 내 번역 속도
+			Tooltip: Eco limits CPU time. Menu only pauses model work while playing. Full can lower FPS. 메뉴에서는 항상 정상 속도로 번역합니다.
+		}
+
+		LiteralUI: {
+			Label: Special UI / 코드 속 문구
+			Tooltip: Selected versions only. Korean and Japanese.
+		}
+
+		Captions: {
+			Label: Image captions / 이미지 자막
+			Tooltip: Selected scenes in Korean and Japanese. Hold Left Alt to hide.
+		}
+
+		LocalMemory: {
+			Label: Personal overrides / 개인 번역 우선
+			Tooltip: Use matching personal translations stored locally under WordBridgeOffline.
+		}
+	}
+
+	PlaySpeed: {
+		Tooltip: ""
+
+		Eco: {
+			Label: Eco / 절전
+			Tooltip: ""
+		}
+
+		MenuOnly: {
+			Label: Menu only / 메뉴에서만
+			Tooltip: ""
+		}
+
+		Full: {
+			Label: Full / 최대 속도
+			Tooltip: ""
+		}
+	}
+
+	Destination: {
+		Tooltip: ""
+
+		Korean: {
+			Label: 한국어 (Korean)
+			Tooltip: ""
+		}
+
+		Japanese: {
+			Label: 日本語 (Japanese)
+			Tooltip: ""
+		}
+
+		Chinese: {
+			Label: 简体中文 (Chinese)
+			Tooltip: ""
+		}
+
+		Spanish: {
+			Label: Español (Spanish)
+			Tooltip: ""
+		}
+
+		French: {
+			Label: Français (French)
+			Tooltip: ""
+		}
+
+		German: {
+			Label: Deutsch (German)
+			Tooltip: ""
+		}
+
+		Italian: {
+			Label: Italiano (Italian)
+			Tooltip: ""
+		}
+
+		Portuguese: {
+			Label: Português (Portuguese)
+			Tooltip: ""
+		}
+
+		Russian: {
+			Label: Русский (Russian)
+			Tooltip: ""
+		}
+
+		Polish: {
+			Label: Polski (Polish)
+			Tooltip: ""
+		}
+	}
+}

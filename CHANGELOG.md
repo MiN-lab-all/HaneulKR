@@ -1,6 +1,6 @@
 # 말다리 | WordBridge | 模组翻译 · 변경사항 · Changelog · 更新日志
 
-[v0.8.2](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.2) · [v0.8.1 → v0.8.2](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.1...v0.8.2)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) · [v0.8.2](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.2) · [v0.8.1 → v0.8.2](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.1...v0.8.2)
 
 ## 0.8.2
 
@@ -10,7 +10,7 @@
 
 **말다리 0.8.2**부터 표시 이름과 내부 식별자, 설치 파일, 설정 폴더와 명령어가 바뀌었습니다.
 
-- 기존 창작마당 구독만으로는 말다리로 전환되지 않습니다. 설치 파일을 받은 뒤 기존 번역 모드를 끄고 말다리만 켜세요. 두 버전을 함께 켜면 말다리가 대기합니다.
+- 기존 창작마당 구독만으로는 말다리로 전환되지 않습니다. [새 항목을 구독하거나](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) 설치 파일을 받은 뒤 기존 번역 모드를 끄고 말다리만 켜세요. 두 버전을 함께 켜면 말다리가 대기합니다.
 - 월드 채팅에서 `/wordbridge` 명령으로 내 번역 진행 상황을 확인하세요. 이전 명령은 말다리에 등록되지 않습니다.
 - 새 파일이 없을 때 이전 설정과 개인 사전, 호환되는 캐시를 복사합니다. 기존 파일을 덮어쓰지 않습니다. 번역 모델은 0.8.1과 같습니다.
 - 한국어 문구 32건을 다듬었습니다. 북극곰 발의 공격 묘사, 매직 스토리지 검색법, 레시피 브라우저의 필수 모드 안내를 고쳤습니다. 새 모드에서도 색상 태그 안의 `@ModName` 같은 영문 식별자를 보호합니다.
@@ -20,7 +20,7 @@
 
 **WordBridge 0.8.2** changes the display name, internal ID, package, settings paths and status command.
 
-- Your old Workshop subscription does not switch automatically. Install the new file. Disable the previous translator before enabling WordBridge. WordBridge stays idle if both are active.
+- Your old Workshop subscription does not switch automatically. [Subscribe to the new item](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) or install the file manually. Disable the previous translator before enabling WordBridge. WordBridge stays idle if both are active.
 - Type `/wordbridge` in world chat to check local progress. WordBridge does not register the old commands.
 - Missing settings, personal dictionaries and compatible caches are copied from the previous installation. Existing files are kept. The models are unchanged from 0.8.1.
 - Refined 32 Korean strings, including the Arctic Bear Paw tooltip, Magic Storage search syntax and a Recipe Browser dependency prompt. English `@handles` inside color tags are now protected in new mods, too.
@@ -30,7 +30,7 @@
 
 **WordBridge 0.8.2** 更新了显示名称、内部名称、安装文件、设置路径和进度命令。
 
-- 旧版订阅不会自动更新为 WordBridge。请下载新版文件，请先停用旧版翻译模组，再启用 WordBridge。两者同时启用时，WordBridge 将暂停翻译。
+- 旧版订阅不会自动更新为 WordBridge。请[订阅新项目](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900)或手动安装新版。请先停用旧版翻译模组，再启用 WordBridge。两者同时启用时，WordBridge 将暂停翻译。
 - 在世界聊天栏输入 `/wordbridge` 即可查看本机翻译进度。WordBridge 不再提供旧命令。
 - 仅在新文件不存在时，才会从旧版复制设置、个人词典和兼容的缓存。已有文件不会被覆盖。翻译模型与 0.8.1 相同。
 - 改进了 32 条韩语译文，包括北极熊爪的说明、Magic Storage 搜索语法和 Recipe Browser 的前置模组提示。新模组颜色标签中的`@ModName` 等英文标记 也会受到保护。

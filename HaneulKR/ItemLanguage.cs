@@ -87,7 +87,7 @@ internal sealed class ItemLanguage {
         if(values.Count is <1 or >3)return null;
         int count=0;
         var mask=Num.Replace(s,_=>"~"+(count++).ToString(CultureInfo.InvariantCulture)+"~");
-        string row=catalog.Match(Hangul.Id("@Stat",mask));
+        string row=catalog.Match(SourceRules.Id("@Stat",mask));
         if(row==null)return null;
         int seen=0;
         string rendered=Marker.Replace(row,m=>{
@@ -123,7 +123,7 @@ internal sealed class ItemLanguage {
             var label=ShortCaption.Match(s);
             if(label.Success)word="내 "+label.Groups["acronyms"].Value;
         }
-        word??=Template(s)??ItemMechanics.Translate(s)??WeaponText.Line(s);
+        word??=Template(s)??MechanicRules.Translate(s)??ItemMechanics.Translate(s)??WeaponText.Line(s);
         if(word==null)return null;
         return input[..(input.Length-input.TrimStart().Length)]+lead+word+tail+input[input.TrimEnd().Length..];
     }

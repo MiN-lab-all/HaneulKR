@@ -6,7 +6,7 @@ namespace HaneulKR;
 // A clause is accepted only when its trigger, target, amount and effect are all accounted for.
 // Keep numeric tokens in source order even when the natural Korean word order differs.
 internal static class CombatLanguage {
-    static readonly RegexOptions O=RegexOptions.CultureInvariant|Patterns.Compile|RegexOptions.IgnoreCase;
+    static readonly RegexOptions O=RegexOptions.CultureInvariant|RegexOptions.None|RegexOptions.IgnoreCase;
     const string N=@"(?:\d+(?:\.\d+)?|\{[A-Za-z0-9_]{1,28}(?::[-.0-9A-Za-z]+)?\})";
     const string Q=@"(?<n>"+N+@"%?)";
     const string Res=@"(?<r>life|health|hp|mana|mp|stealth|energy)";

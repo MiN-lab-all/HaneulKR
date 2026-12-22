@@ -22,7 +22,7 @@ public sealed class ImageCaptions : ModSystem
 {
     internal const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly FieldInfo imageField = typeof(UIImage).GetField("_texture", Fields);
-    private bool hooked, redemption, improve;
+    private bool hooked, redemption, redemption5020, improve;
     private Func<float> noteProgress;
     private static readonly Color Paper = new(250, 245, 205);
     private static readonly Color Ink = new(65, 47, 38);
@@ -46,7 +46,9 @@ public sealed class ImageCaptions : ModSystem
         Enabled && Layouts.TryGetValue(name, out var layout) && ModLoader.TryGetMod(name, out var mod) &&
         ((mod.Version.ToString() == layout.Version && mod.Code?.ManifestModule.ModuleVersionId == layout.Build) ||
          (name == "Redemption" && mod.Version.ToString() == "0.8.0.5010" &&
-          mod.Code?.ManifestModule.ModuleVersionId == new Guid("f53b2ac1-a549-4152-b67b-f8be0fe8c09c"))) &&
+          mod.Code?.ManifestModule.ModuleVersionId == new Guid("f53b2ac1-a549-4152-b67b-f8be0fe8c09c")) ||
+         (name == "Redemption" && mod.Version.ToString() == "0.8.0.5020" &&
+          mod.Code?.ManifestModule.ModuleVersionId == new Guid("316e2469-cbf2-4b69-8e3e-79e25e026d4e"))) &&
         (layout.Patch == null || !ModLoader.TryGetMod(layout.Patch, out _)) &&
         !ModLoader.Mods.Any(other => other != mod && other.TranslationForMods?.Contains(name) == true);
 
@@ -61,6 +63,8 @@ public sealed class ImageCaptions : ModSystem
     {
         if (!Enabled) return;
         redemption = Known("Redemption");
+        redemption5020 = redemption && ModLoader.TryGetMod("Redemption",out var redMod) &&
+            redMod.Version.ToString()=="0.8.0.5020";
         improve = Known("ImproveGame");
         if (imageField != null && (redemption || improve))
         {
@@ -118,28 +122,42 @@ public sealed class ImageCaptions : ModSystem
             string path = asset.Name.Replace('\\', '/');
             int x = bounds.X, y = bounds.Y;
             bool Match(string relative, string full) => path == relative || path == full;
+            // The Korean atlas has extra space below the ink. Align the visible
+            // strokes with the title band and with the original sample path.
+            bool koInk=Hangul.Target=="ko";
             if (improve && bounds.Width == 572 && bounds.Height == 74 &&
                 (Match("Assets/Images/UI/Construct/Tutorial_StructList_En", "ImproveGame/Assets/Images/UI/Construct/Tutorial_StructList_En") || Match("Assets/Images/UI/Construct/Tutorial_StructList_Zh", "ImproveGame/Assets/Images/UI/Construct/Tutorial_StructList_Zh")))
             {
                 Box(batch, x+12, y+7, 445, 30, new Color(63,79,141));
-                Line(batch, ImageCaptions.Text("건축 구조물 예시", "建築物のサンプル"), x+19, y+8, 425, 28, Color.White);
-                Box(batch, x+20, y+44, 461, 23, new Color(30,39,73));
-                Line(batch, ImageCaptions.Text("파일 경로     .../tModLoader/Mods/ImproveGame/QoL Structure.qolstruct", "パス   .../tModLoader/Mods/ImproveGame/QoL Structure.qolstruct"), x+24, y+43, 453, 24, Color.White, .78f);
+                bool chinese=path.EndsWith("_Zh",StringComparison.Ordinal);
+                string title=chinese?Text("건축 구조물", "建築構造"):Text("QoL 구조물", "QoL 建築物");
+                Line(batch, title, x+19, y+(koInk?13:8), 425, 28, Color.White);
+                // The sample paths (including the filename and separators) differ
+                // across these textures. Keep the original pixels after the label.
+                int width=chinese?63:59;
+                Box(batch, x+20, y+44, width, 23, new Color(30,39,73));
+                Line(batch, Text("파일 경로", "パス"), x+22, y+(koInk?48:43), width-4, 24, Color.White, .78f, true);
             }
             else if (redemption && bounds.Width == 328 && bounds.Height == 548 && Match("UI/Blackjack/BlackjackUI_Info", "Redemption/UI/Blackjack/BlackjackUI_Info"))
             {
-                Box(batch, x+29, y+12, 270, 82, new Color(250,250,250));
-                Line(batch, ImageCaptions.Text("블랙잭 규칙", "ブラックジャックの遊び方"), x+29, y+12, 270, 82, new Color(48,117,144), 1.45f, true);
+                Box(batch, x+29, y+12, 270, redemption5020?84:82,
+                    redemption5020?new Color(251,251,251):new Color(250,250,250));
+                Line(batch, ImageCaptions.Text("블랙잭 규칙", "ブラックジャックの遊び方"), x+29, y+(koInk?23:12), 270, 82, new Color(48,117,144), koInk?1.83f:1.45f, true);
             }
             else if (redemption && bounds.Width == 234 && bounds.Height == 314 && Match("UI/CookingMinigame/CookingPaper", "Redemption/UI/CookingMinigame/CookingPaper"))
             {
-                Box(batch, x+16, y+8, 175, 67, Paper);
-                Line(batch, ImageCaptions.Text("주문서", "注文票"), x+16, y+8, 175, 67, Ink, 1.55f, true);
+                Box(batch, x+16, y+8, 175, 67, redemption5020?new Color(252,248,200):Paper);
+                Line(batch, ImageCaptions.Text("주문서", "注文票"), x+16, y+(koInk?18:8), 175, 67, Ink, koInk?1.87f:1.55f, true);
             }
             else if (redemption && bounds.Width == 608 && bounds.Height == 332 && Match("UI/NukeDetonationUI_BG", "Redemption/UI/NukeDetonationUI_BG"))
             {
                 // Only the instructions on the right-hand paper. Never touch controls.
-                Box(batch, x+290, y+68, 295, 213, Paper);
+                if(redemption5020){
+                    var background=new Color(252,248,200);
+                    Box(batch, x+294, y+68, 286, 200, background);
+                    Box(batch, x+580, y+236, 6, 5, background);
+                }
+                else Box(batch, x+290, y+68, 295, 213, Paper);
                 Line(batch, ImageCaptions.Text("수동 기폭 절차", "手動起爆の手順"), x+295, y+68, 276, 27, Ink);
                 Line(batch, ImageCaptions.Text("1. 스위치 A와 B를 위로 올립니다.", "1. スイッチ A と B を上げます。"), x+295, y+100, 280, 24, Ink, .85f);
                 Line(batch, ImageCaptions.Text("2. 빨간 버튼 아래의 불빛을 확인합니다.", "2. 赤いボタンの下のライトを確認します。"), x+295, y+126, 280, 24, Ink, .85f);
@@ -151,7 +169,7 @@ public sealed class ImageCaptions : ModSystem
         }
         catch (Exception ex)
         {
-            redemption = improve = false;
+            redemption = redemption5020 = improve = false;
             Mod.Logger.Warn("Skipped incompatible image layout: " + ex.GetType().Name);
         }
     }

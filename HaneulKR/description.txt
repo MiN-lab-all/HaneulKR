@@ -1,10 +1,10 @@
 Haneul | Offline mod translation • 하늘 | 모드 자동 번역 • 本地模组翻译
 
-Keep the game language set to English. Enable Haneul and reload. The default target is Korean. Choose Japanese, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Russian or Polish under Mod Configuration, then reload. No external programs, API keys or translation fees. Type /haneul for progress. For Korean, the menu and supported Terraria items, modifiers, effects, NPC names and dialogue, fishing quests, happiness and the Bestiary are included. Disable BaseGameKorean if another language pack handles Terraria. The initial translation runs fastest in the menu. Choose Menu only to reduce CPU use while playing.
+The English-to-Korean model is fine-tuned for game text. Keep the game language set to English. Enable Haneul and reload. The default target is Korean. Choose Japanese, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Russian or Polish under Mod Configuration, then reload. No external programs, API keys or translation fees. Type /haneul for progress. For Korean, the menu and supported Terraria items, modifiers, effects, NPC names and dialogue, fishing quests, happiness and the Bestiary are included. Disable BaseGameKorean if another language pack handles Terraria. The initial translation runs fastest in the menu. Choose Menu only to reduce CPU use while playing.
 
-게임 언어를 English로 설정하고 하늘을 활성화한 뒤 모드를 다시 불러오세요. 기본 번역 언어는 한국어입니다. 메인 메뉴, 본편 아이템 이름과 설명, 장비 접두사, 버프, NPC 이름과 대사, 낚시 퀘스트, 행복도, 생물 도감도 한국어로 표시합니다. 별도 본편 패치와 겹치면 하늘 설정의 ‘본편 한국어 번역’을 끄세요. 새 모드와 바뀐 영문도 다음에 불러올 때 자동으로 번역합니다. 월드에서 /haneul 명령으로 진행 상황을 확인할 수 있습니다. 첫 번역은 메뉴에서 가장 빠릅니다.
+게임 문장으로 추가 학습한 영어→한국어 모델이 PC에서 직접 번역합니다. 게임 언어를 English로 설정하고 하늘을 활성화한 뒤 모드를 다시 불러오세요. 기본 번역 언어는 한국어입니다. 메인 메뉴, 본편 아이템 이름과 설명, 장비 접두사, 버프, NPC 이름과 대사, 낚시 퀘스트, 행복도, 생물 도감도 한국어로 표시합니다. 별도 본편 패치와 겹치면 하늘 설정의 ‘본편 한국어 번역’을 끄세요. 새 모드와 바뀐 영문도 다음에 불러올 때 자동으로 번역합니다. 월드에서 /haneul 명령으로 진행 상황을 확인할 수 있습니다. 첫 번역은 메뉴에서 가장 빠릅니다.
 
-游戏语言请设为 English。启用 Haneul，在 Mod Configuration 选择 Chinese 并重新加载模组。默认翻译为韩语。韩语模式还翻译部分原版菜单、物品、前缀、增益、NPC 名称与对话、钓鱼任务、幸福度和生物图鉴。首次翻译时停留在主菜单会更快。输入 /haneul 查看进度。
+英韩翻译模型已针对游戏文本微调。游戏语言请设为 English。启用 Haneul，在 Mod Configuration 选择 Chinese 并重新加载模组。默认翻译为韩语。韩语模式还翻译部分原版菜单、物品、前缀、增益、NPC 名称与对话、钓鱼任务、幸福度和生物图鉴。首次翻译时停留在主菜单会更快。输入 /haneul 查看进度。
 
 Client only. About 600 MB. Tested on Windows x64. Translates English mod localization entries. Base-game coverage is partial and available in Korean only. Selected Korean and Japanese UI and caption support. No general OCR. Machine translations may be wrong or incomplete.
-OPUS-MT by Helsinki-NLP / teamwon (CC BY 4.0). M2M100 by Facebook AI / Xenova (MIT). Changes and licenses in Licenses/Models.txt.
+OPUS-MT by Helsinki-NLP, fine-tuned by MiN (CC BY 4.0). Prior package by teamwon. M2M100 by Facebook AI / Xenova (MIT). Changes and licenses in Licenses/Models.txt.

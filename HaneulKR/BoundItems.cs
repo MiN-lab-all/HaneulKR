@@ -34,16 +34,16 @@ public sealed partial class Hangul {
             if(dot<=5)continue;
             if(key.StartsWith("Mods.Redemption.Items.",StringComparison.Ordinal) && key.EndsWith(".PlainName",StringComparison.Ordinal)){
                 string id=key["Mods.Redemption.Items.".Length..^".PlainName".Length];
-                if(!id.Contains('.') && !Korean.IsMatch(e.Text))elements.Add((id,e.Text,e.Ref));
+                if(!id.Contains('.') && !SourceRules.Korean.IsMatch(e.Text))elements.Add((id,e.Text,snapshot[e.Index]));
             }
             bool npc=key.Contains(".NPCs.",StringComparison.Ordinal)&&key.EndsWith(".DisplayName",StringComparison.Ordinal);
             if(!npc&&!key.EndsWith(".BiomeName",StringComparison.Ordinal))continue;
             var idKey=(key[..dot],npc,e.Text);
             if(!subjects.TryGetValue(idKey,out var list))subjects[idKey]=list=new();
-            list.Add(e.Ref);
+            list.Add(snapshot[e.Index]);
         }
         foreach(var label in labels){
-            if(label.BoundArgs is not {Length:1} args || args[0] is not string name || name.Length is 0 or >100 || Korean.IsMatch(name))continue;
+            if(label.BoundArgs is not {Length:1} args || args[0] is not string name || name.Length is 0 or >100 || SourceRules.Korean.IsMatch(name))continue;
             var key=label.Key;
             if(!key.StartsWith("Mods.",StringComparison.Ordinal)||!KoreanCatalog.ItemKey(key))continue;
             int dot=key.IndexOf('.',5);
@@ -60,7 +60,7 @@ public sealed partial class Hangul {
         string value=null;
         foreach(var e in all){
             var s=e.Value;
-            if(string.IsNullOrEmpty(s)||s.Length>100||!Korean.IsMatch(s)||s.IndexOfAny(UnsafeLabel)>=0)return null;
+            if(string.IsNullOrEmpty(s)||s.Length>100||!SourceRules.Korean.IsMatch(s)||s.IndexOfAny(UnsafeLabel)>=0)return null;
             if(value!=null&&s!=value)return null;
             value=s;
         }
@@ -72,7 +72,7 @@ public sealed partial class Hangul {
         combinedTips.Clear();elementLabels.Clear();
         foreach(var (id,raw,t) in elements){
             string translated=t.Value;
-            if(!string.IsNullOrEmpty(translated)&&translated.Length<=24&&Korean.IsMatch(translated)&&translated.IndexOfAny(UnsafeLabel)<0)
+            if(!string.IsNullOrEmpty(translated)&&translated.Length<=24&&SourceRules.Korean.IsMatch(translated)&&translated.IndexOfAny(UnsafeLabel)<0)
                 elementLabels[id]=(raw,translated);
         }
         foreach(var c in combinations){

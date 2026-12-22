@@ -69,7 +69,7 @@ internal static class StatTemplates
         ["minion capacity"]="소환수 한도",["sentry capacity"]="센트리 한도",["minion and sentry capacity"]="소환수 및 센트리 한도",
         ["minion slots"]="소환수 슬롯",["sentry slots"]="센트리 슬롯",["summon tag damage"]="소환 태그 피해",
         ["summon tag critical strike chance"]="소환 태그 치명타 확률",["minion knockback"]="소환수 넉백",
-        ["melee speed"]="근접 공격 속도",["heavy melee speed"]="중근접 공격 속도",["whip range"]="채찍 사거리",["whip speed"]="채찍 공격 속도",["whip attack speed"]="채찍 공격 속도",
+        ["melee speed"]="근접 공격 속도",["heavy melee speed"]="중량 근접 공격 속도",["whip range"]="채찍 사거리",["whip speed"]="채찍 공격 속도",["whip attack speed"]="채찍 공격 속도",
         ["projectile velocity"]="투사체 속도",["projectile size"]="투사체 크기",["firing speed"]="발사 속도",
         ["movement and jump speed"]="이동 및 점프 속도",["jump speed and height"]="점프 속도 및 높이",
         ["jump height"]="점프 높이",["jump speed"]="점프 속도",["fall speed"]="낙하 속도",["flight time"]="비행 시간",
@@ -92,7 +92,7 @@ internal static class StatTemplates
     };
     private static readonly Dictionary<string,string> Schools = new(StringComparer.OrdinalIgnoreCase){
         ["melee"]="근접",["ranged"]="원거리",["magic"]="마법",["summon"]="소환",["rogue"]="로그",["ritual"]="의식",
-        ["true melee"]="순수 근접",["heavy melee"]="중근접",["non-magic"]="마법 이외",["non-minion summon"]="소환수 이외의 소환",
+        ["true melee"]="순수 근접",["heavy melee"]="중량 근접",["non-magic"]="마법 이외",["non-minion summon"]="소환수 이외의 소환",
         ["minion"]="소환수",["sentry"]="센트리",["arrow"]="화살",["bullet"]="총알",["whip"]="채찍",["attack"]="공격",
         ["stealth strike"]="은신 공격",["projectile"]="투사체",["weapon"]="무기",["non-weapon"]="무기 이외",
         ["contact"]="접촉",["fall"]="낙하",["explosive"]="폭발",["trap"]="함정",["throwing"]="투척",
@@ -229,7 +229,7 @@ internal static class StatTemplates
             "increases damage done to enemies inflicted with frostburn"=>"서릿불에 걸린 적에게 주는 피해 증가",
             "increases damage done to enemies inflicted with ichor or cursed inferno"=>"이코르나 저주받은 불길에 걸린 적에게 주는 피해 증가",
             "increases damage done to enemies inflicted with venom or poison"=>"맹독이나 독에 걸린 적에게 주는 피해 증가",
-            "increases heavy melee speed on each third hit"=>"세 번째 적중마다 중근접 공격 속도 증가",
+            "increases heavy melee speed on each third hit"=>"세 번째 적중마다 중량 근접 공격 속도 증가",
             "the target's defense is reduced"=>"대상의 방어력 감소",
             "decreases target's defense and drains life"=>"대상의 방어력을 낮추고 체력을 흡수합니다",
             "grants or improves the ability to dodge attacks"=>"공격 회피 능력을 부여하거나 강화합니다",

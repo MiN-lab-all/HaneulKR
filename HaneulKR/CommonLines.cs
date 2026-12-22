@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 namespace HaneulKR;
 internal static class CommonLines {
-    static readonly RegexOptions Opt=Patterns.Compile|RegexOptions.CultureInvariant|RegexOptions.IgnoreCase;
+    static readonly RegexOptions Opt=RegexOptions.None|RegexOptions.CultureInvariant|RegexOptions.IgnoreCase;
     static readonly Regex Music=new(@"^Plays '([^'\r\n].{0,98})' by ([\w][^\r\n]{1,70})$",Opt);
     static readonly Regex Bonus=new(@"^Nearby players get a bonus against: (.{1,70})$",Opt);
     static readonly Regex Press=new(@"^(Press|Hold) (<left>|<right>|\{\d+\}|\[[a-zA-Z0-9_]{2,32}\])(?: to (.+?))?([.!]?)$",Opt);

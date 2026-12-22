@@ -5,7 +5,7 @@ namespace HaneulKR;
 // Match whole clauses only. Active hits, damage taken, charge states and release are distinct.
 // Numeric captures and placeholders are copied as text, never rounded or reordered.
 internal static class ItemMechanics {
-    static readonly RegexOptions O=Patterns.Compile|RegexOptions.CultureInvariant|RegexOptions.IgnoreCase;
+    static readonly RegexOptions O=RegexOptions.None|RegexOptions.CultureInvariant|RegexOptions.IgnoreCase;
     const string Num=@"(?:\d+(?:\.\d+)?|\{(?:\d{1,2}|[a-zA-Z_][a-zA-Z_0-9]{0,31})(?::[A-Za-z0-9.]+)?\})";
     const string Event=@"(?<event>on hit|on hitting an enemy|when hitting an enemy|when you hit an enemy|upon hitting an enemy|after hitting an enemy|on attack|when attacking|when you attack|when hit|when struck|when you are hit|when you take damage|after taking damage|upon taking damage|on taking damage|on kill|when you kill an enemy|after killing an enemy|upon killing an enemy|on a critical hit|on critical hit|on a critical strike|while charging|at full charge|once fully charged|when fully charged|while fully charged|when you stop firing at full charge|when you stop firing before fully charged|on release|when released|when you release the attack button|while firing|when you stop firing|while equipped|while held|while moving|while standing still|while airborne|while in the air|during the day|at night)";
     const string Stat=@"(?<stat>(?:melee |ranged |magic |summon |rogue )?(?:damage|critical strike chance|crit chance|attack speed)|movement speed|defense|armor penetration|life regeneration|mana regeneration|damage reduction|maximum life|maximum mana|knockback|damage taken|projectile speed|mana cost|minion damage|sentry damage|summon damage|charge speed|charge time|cooldown)";

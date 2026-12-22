@@ -9,7 +9,7 @@ namespace HaneulKR;
 
 // Fixed 1024-wide Marian and M2M100 transformers with 16 attention heads.
 // One worker owns all buffers. Encoder states and autoregressive keys are reused.
-internal sealed class OfflineModel
+internal sealed partial class OfflineModel
 {
     const int D=1024, Limit=100;
     readonly CancellationToken ct;
@@ -19,8 +19,10 @@ internal sealed class OfflineModel
     readonly Pieces pieces;
     readonly Linear logits;
     readonly float[] positions,scores;
-    readonly byte[] embeddings;
-    readonly float scale,zero;
+    // OPUS 0.8 uses the shared, row-quantized input/output matrix once.
+    // One learned vector identifies the role of a Korean localization string.
+    readonly float[] context,history;
+    const int Contexts=10,Header=0x08004b4f,HistoryHeader=0x08024b4f;
     readonly Layer[] encoder,decoder;
     readonly Norm encNorm,decNorm;
     readonly float[][] source=Buffer(Limit),dest=Buffer(1);
@@ -32,6 +34,43 @@ internal sealed class OfflineModel
     static void Add(float[] row,float[] delta) {
         for(int i=0;i<D;i+=Vector<float>.Count)
             (new Vector<float>(row,i)+new Vector<float>(delta,i)).CopyTo(row,i);
+    }
+    // Trained additive offsets on Korean dialogue only. They are read once, as
+    // part of the same checksummed payload as the base model. Forks share the
+    // immutable tables, never the role currently selected by another worker.
+    sealed class Actor
+    {
+        internal readonly float[] Source,Start,Reply;
+        internal readonly float[][] After;
+        internal Actor(BinaryReader b)
+        {
+            Source=Linear.Read<float>(b,D);
+            Start=Linear.Read<float>(b,D);
+            Reply=Linear.Read<float>(b,D);
+            After=new float[6][];
+            for(int i=0;i<After.Length;i++)After[i]=Linear.Read<float>(b,D);
+        }
+    }
+    readonly Actor[] actors;
+    readonly Actor[][] speechProfiles;
+    readonly DialogueAdapter[] speechAdapters;
+    // Worker-private selectors. The trained tables are shared and never modified.
+    DialogueAdapter activeAdapter;
+    Actor actor;
+    static Actor[] ReadActors(BinaryReader b)
+    {
+        if(b.ReadInt32()!=0x08034B4F)throw new InvalidDataException("Unknown dialogue layout.");
+        var profiles=new Actor[Contexts];
+        foreach(int role in new[]{4,5,9})profiles[role]=new Actor(b);
+        return profiles;
+    }
+    void BeginReply(int id,int pos)
+    {
+        var row=dest[0];
+        Embed(id,pos,row);
+        if(actor==null)return;
+        if(pos==0)Add(row,actor.Start);
+        Add(row,actor.Reply);
     }
     sealed class Norm
     {
@@ -68,16 +107,63 @@ internal sealed class OfflineModel
             query=new(b);key=new(b);value=new(b);output=new(b);
             norm=new(b);
         }
-        internal void Cache(float[][] x,int count,int offset,bool normalize) {
-            for(int i=0;i<count;i++) {
+        internal void Cache(float[][] x,int count,int offset,bool normalize,bool block=false) {
+            int i=0;
+            if(block && !normalize && System.Runtime.Intrinsics.X86.Avx2.IsSupported)for(;i+3<count;i+=4){
+                for(int k=i+offset;k<i+offset+4;k++){
+                    keys[k]??=new float[D];
+                    values[k]??=new float[D];
+                }
+                key.ProjectFour(x,i,keys,i+offset,value,values);
+            }
+            if(!normalize)for(;i+1<count;i+=2){
+                int at=i+offset;
+                key.ProjectPair(x[i],x[i+1],keys[at]??=new float[D],keys[at+1]??=new float[D],
+                    value,values[at]??=new float[D],values[at+1]??=new float[D]);
+            }
+            for(;i<count;i++) {
                 if(normalize)norm.Run(x[i],tmp);
                 int at=i+offset;
                 key.ProjectShared(normalize?tmp:x[i],keys[at]??=new float[D],value,values[at]??=new float[D]);
             }
         }
-        internal void Apply(float[] x,int length,bool pre,bool normalized=false) {
-            if(pre&&!normalized)norm.Run(x,tmp);
-            query.Project(pre?tmp:x,q);
+        // Rare repair pass only. For each position keep one immutable KV row
+        // per parent. A child can share its prefix without copying dense tensors.
+        // Each subsequent position writes a distinct row owned by this worker.
+        float[][] branchK,branchV;
+        internal void SelectPrefix(byte[] path,int step,int branch,int width){
+            branchK??=new float[Limit*width][];
+            branchV??=new float[Limit*width][];
+            for(int j=0;j<step;j++){
+                int at=j*width+path[j];
+                keys[j]=branchK[at];values[j]=branchV[at];
+            }
+            int slot=step*width+branch;
+            keys[step]=branchK[slot]??=new float[D];
+            values[step]=branchV[slot]??=new float[D];
+        }
+        float[][] queries,contexts,outputs;
+        internal void Four(float[][] x,int start,int length){
+            queries??=Buffer(4);contexts??=Buffer(4);outputs??=Buffer(4);
+            query.ProjectFour(x,start,queries);
+            for(int k=0;k<4;k++)Weighted(queries[k],contexts[k],length);
+            output.ProjectFour(contexts,0,outputs);
+            for(int k=0;k<4;k++){
+                float[] a=x[start+k];
+                Add(a,outputs[k]);
+                norm.Run(a,a);
+            }
+        }
+        float[] queryB,mixB,outB;
+        internal void Pair(float[] a,float[] b,int length){
+            query.ProjectPair(a,b,q,queryB??=new float[D]);
+            Weighted(q,mix,length);
+            Weighted(queryB,mixB??=new float[D],length);
+            output.ProjectPair(mix,mixB,tmp,outB??=new float[D]);
+            Add(a,tmp);Add(b,outB);
+            norm.Run(a,a);norm.Run(b,b);
+        }
+        void Weighted(float[] q,float[] mix,int length){
             Span<float> w=stackalloc float[Limit];
             Array.Clear(mix);
             for(int h=0;h<D;h+=64) {
@@ -100,6 +186,11 @@ internal sealed class OfflineModel
                         (new Vector<float>(mix,j)+new Vector<float>(v,j)*factor).CopyTo(mix,j);
                 }
             }
+        }
+        internal void Apply(float[] x,int length,bool pre,bool normalized=false) {
+            if(pre&&!normalized)norm.Run(x,tmp);
+            query.Project(pre?tmp:x,q);
+            Weighted(q,mix,length);
             output.Project(mix,tmp);
             Add(x,tmp);
             if(!pre)norm.Run(x,x);
@@ -122,20 +213,39 @@ internal sealed class OfflineModel
             self=new(b);if(dec)cross=new(b);
             up=new(b);down=new(b);norm=new(b);
         }
+        internal void SelectPrefix(byte[] path,int step,int branch,int width)=>self.SelectPrefix(path,step,branch,width);
+        float[] hiddenB;
+        float[][] group;
+        void Finish(float[] row,float[] activation,bool pre) {
+            for(int j=0;j<activation.Length;j+=Vector<float>.Count)
+                Vector.Max(new Vector<float>(activation,j),Vector<float>.Zero).CopyTo(activation,j);
+            down.Project(activation,tmp);
+            Add(row,tmp);
+            if(!pre)norm.Run(row,row);
+        }
         internal void Run(float[][] x,int count,int offset,int src,bool pre) {
-            self.Cache(x,count,offset,pre);
-            for(int i=0;i<count;i++) {
+            self.Cache(x,count,offset,pre,!pre && cross==null);
+            int i=0;
+            if(!pre && cross==null && System.Runtime.Intrinsics.X86.Avx2.IsSupported)for(;i+3<count;i+=4){
+                self.Four(x,i,count+offset);
+                up.ProjectFour(x,i,group??=Buffer(4,4096));
+                for(int k=0;k<4;k++)Finish(x[i+k],group[k],false);
+            }
+            if(!pre && cross==null)for(;i+1<count;i+=2){
+                var a=x[i];var b=x[i+1];
+                self.Pair(a,b,count+offset);
+                up.ProjectPair(a,b,relu,hiddenB??=new float[4096]);
+                Finish(a,relu,false);
+                Finish(b,hiddenB,false);
+            }
+            for(;i<count;i++) {
                 var row=x[i];
                 // With a single token, Cache left its pre-normalized input in self.tmp.
                 self.Apply(row,count+offset,pre,count==1);
                 cross?.Apply(row,src,pre);
                 if(pre)norm.Run(row,tmp);
                 up.Project(pre?tmp:row,relu);
-                for(int j=0;j<relu.Length;j+=Vector<float>.Count)
-                    Vector.Max(new Vector<float>(relu,j),Vector<float>.Zero).CopyTo(relu,j);
-                down.Project(relu,tmp);
-                Add(row,tmp);
-                if(!pre)norm.Run(row,row);
+                Finish(row,relu,pre);
             }
         }
     }
@@ -155,8 +265,11 @@ internal sealed class OfflineModel
         using var b=new BinaryReader(raw);
         positions=Linear.Read<float>(b,128*D);
         if(!multi) {
-            scale=b.ReadSingle()*32;zero=b.ReadSingle();
-            embeddings=Linear.Read<byte>(b,32001*D);
+            int header=b.ReadInt32();
+            if(header is not (Header or HistoryHeader) || b.ReadInt32()!=Contexts)
+                throw new InvalidDataException("Incompatible Korean translation model.");
+            context=Linear.Read<float>(b,Contexts*D);
+            if(header==HistoryHeader)history=Linear.Read<float>(b,D);
         }
         encoder=new Layer[multi?12:6];
         decoder=new Layer[encoder.Length];
@@ -165,6 +278,17 @@ internal sealed class OfflineModel
         for(int i=0;i<decoder.Length;i++)decoder[i]=new(b,true);
         if(multi)decNorm=new(b);
         logits=new(b);
+        if(!multi && raw.Position<raw.Length)actors=ReadActors(b);
+        if(!multi && raw.Position<raw.Length){
+            if(b.ReadInt32()!=0x08044b4f || b.ReadInt32()!=2)
+                throw new InvalidDataException("Unknown speech parameters.");
+            speechProfiles=new Actor[2][];
+            speechAdapters=new DialogueAdapter[2];
+            for(int i=0;i<2;i++){
+                speechProfiles[i]=ReadActors(b);
+                speechAdapters[i]=new DialogueAdapter(b);
+            }
+        }
         scores=new float[multi?128112:32001];
         if(raw.Position!=raw.Length)throw new InvalidDataException("Unexpected model length");
     }
@@ -174,8 +298,10 @@ internal sealed class OfflineModel
     OfflineModel(OfflineModel original,Action pace) {
         this.pace=pace;ct=original.ct;ct.ThrowIfCancellationRequested();
         multi=original.multi;language=original.language;pieces=original.pieces;
-        logits=original.logits;positions=original.positions;embeddings=original.embeddings;
-        scale=original.scale;zero=original.zero;
+        logits=original.logits;positions=original.positions;context=original.context;history=original.history;
+        actors=original.actors;
+        speechProfiles=original.speechProfiles;
+        speechAdapters=original.speechAdapters;
         encNorm=original.encNorm;decNorm=original.decNorm;
         scores=new float[original.scores.Length];
         encoder=new Layer[original.encoder.Length];
@@ -184,24 +310,71 @@ internal sealed class OfflineModel
         for(int i=0;i<decoder.Length;i++)decoder[i]=new(original.decoder[i]);
     }
     void Embed(int id,int pos,float[] row) {
-        if(multi)logits.Embed(id,row);
-        else for(int j=0;j<D;j++) row[j]=(embeddings[id*D+j]-zero)*scale;
+        logits.Embed(id,row);
         for(int j=0;j<D;j++)row[j]+=positions[pos*D+j];
     }
-    internal string Translate(string text) {
+    internal string Translate(string text)=>TranslateAs(text,0);
+    int Prepare(string text,int role,string previous,int voice=0) {
         ct.ThrowIfCancellationRequested();
         var ids=pieces.Encode(text);
         int n=ids.Length;
-        if(n<2 || n>96)return null;
-        for(int i=0;i<n;i++)Embed((int)ids[i],i,source[i]);
-        foreach(var l in encoder){ct.ThrowIfCancellationRequested();pace?.Invoke();l.Run(source,n,0,0,multi);}
+        if(n<2 || n>96)return 0;
+        // Append optional context after the first EOS. Use exactly the same source
+        // positions and segment embedding as training. No cross-entry history.
+        int sourceLength=n;
+        if(history!=null && !string.IsNullOrEmpty(previous) && previous.Length<=143){
+            var extra=pieces.Encode(previous);
+            if(extra.Length is >1 and <=41 && n+extra.Length<=96){
+                Array.Resize(ref ids,n+extra.Length);
+                extra.CopyTo(ids,n);
+                n=ids.Length;
+            }
+        }
+        int first=(uint)role<Contexts ? role*D : 0;
+        actor=voice==1?actors?[first/D]:null;
+        activeAdapter=null;
+        if(voice is 2 or 3 && speechAdapters!=null && DialogueAdapter.Supports(role)){
+            actor=speechProfiles[voice-2][role];
+            activeAdapter=speechAdapters[voice-2];
+        }
+        for(int i=0;i<n;i++){
+            Embed((int)ids[i],i,source[i]);
+            if(!multi) {
+                var row=source[i];
+                for(int j=0;j<D;j+=Vector<float>.Count)
+                    (new Vector<float>(row,j)+new Vector<float>(context,first+j)).CopyTo(row,j);
+                if(i>=sourceLength)Add(row,history);
+                if(actor!=null)Add(row,actor.Source);
+            }
+        }
+        for(int i=0;i<encoder.Length;i++){
+            ct.ThrowIfCancellationRequested();pace?.Invoke();encoder[i].Run(source,n,0,0,multi);
+            activeAdapter?.Apply(i,source,n);
+        }
         if(multi)for(int i=0;i<n;i++)encNorm.Run(source[i],source[i]);
-        foreach(var l in decoder){ct.ThrowIfCancellationRequested();pace?.Invoke();l.cross.Cache(source,n,0,false);}
+        // The decoder sees only the current segment. Prior text is evidence, not output.
+        foreach(var l in decoder){ct.ThrowIfCancellationRequested();pace?.Invoke();l.cross.Cache(source,sourceLength,0,false,!multi);}
+        return sourceLength;
+    }
+    internal string TranslateAs(string text,int role,string previous=null)=>Decode(text,role,previous,0);
+    internal string TranslateInVoice(string text,int role,string previous=null,int voice=1)=>
+        actors!=null && DialogueAdapter.Supports(role) && (voice==1 || speechAdapters!=null && voice is 2 or 3)
+            ?Decode(text,role,previous,voice):null;
+    string Decode(string text,int role,string previous,int voice) {
+        int sourceLength=Prepare(text,role,previous,voice);
+        if(sourceLength==0)return null;
         int prev=multi?2:32000,repeat=0;
         var result=new StringBuilder();
-        for(int t=0;t<Math.Min(96,n*3+10);t++) {
-            Embed(prev,t,dest[0]);
-            foreach(var l in decoder){ct.ThrowIfCancellationRequested();pace?.Invoke();l.Run(dest,1,t,n,multi);}
+        for(int t=0;t<Math.Min(96,sourceLength*3+10);t++) {
+            BeginReply(prev,t);
+            for(int i=0;i<decoder.Length;i++){
+                ct.ThrowIfCancellationRequested();pace?.Invoke();
+                decoder[i].Run(dest,1,t,sourceLength,multi);
+                if(actor!=null){
+                    activeAdapter?.Apply(6+i,dest,1);
+                    Add(dest[0],actor.After[i]);
+                }
+            }
             if(multi && t==0){prev=(int)language;continue;}
             if(multi)decNorm.Run(dest[0],dest[0]);
             pace?.Invoke();

@@ -10,7 +10,7 @@ internal static class Phrasebook
 {
     static readonly Dictionary<string,string> Terms=new(StringComparer.OrdinalIgnoreCase);
     const string Amount=@"(?:[+-]?\d+(?:\.\d+)?|\{\d+(?::[^{}]+)?\})";
-    static readonly RegexOptions Flags=RegexOptions.IgnoreCase|Patterns.Compile|RegexOptions.CultureInvariant;
+    static readonly RegexOptions Flags=RegexOptions.IgnoreCase|RegexOptions.None|RegexOptions.CultureInvariant;
     static readonly Regex NumericLabel=new(@"^([a-zA-Z][a-zA-Z '-]{1,55})(:?\s+)("+Amount+@"%?)(\.?)$",Flags);
     static readonly Regex Cooldown=new(@"^(.{2,40}?) (Cooldown|Duration|Chance|Damage|Resistance|Speed|Radius|Level|Recipes|Capacity|Mode|Toggle|Intensity|Opacity|Bonus|Effect|Effects|Buff|Debuff|Meter|Bar|Cost|Multiplier|Range|Rate)$",Flags);
     static readonly Regex LabelAction=new(@"^(Show|Hide|Enable|Disable|Toggle|Reset|Change|Open|Close|Select|Choose|View|Set|Reload|Display|Add|Remove|Delete|Increase|Decrease|Summons?|Grants immunity to) (?:the |your |an? )?([a-zA-Z' -]{2,54})([.!]?)$",Flags);
@@ -20,7 +20,7 @@ internal static class Phrasebook
     static readonly Regex Negative=new(@"\b(?:cannot|can't|does not|doesn't|will not|won't|do not|don't|never|unable to|not allowed)\b",Flags);
     static readonly Regex NegativeKo=new("않|없|못|안 |금지|불가|불가능|해제|방지|막|제외|금물|무효|막아|마세요|무시|아니|아닙|말라|그만|말고|말아|아님|제한|불허|비활성|적용 안|미적용",Flags);
     static readonly Regex BadHealth=new(@"\b(?:life|health|hp)\b",Flags);
-    static readonly Regex Shell=new(@"^(\s*(?:(?:[•✕←→★✓►+*]|- )\s*)?)(.*?)(\s*)$",Patterns.Compile);
+    static readonly Regex Shell=new(@"^(\s*(?:(?:[•✕←→★✓►+*]|- )\s*)?)(.*?)(\s*)$",RegexOptions.None);
     static readonly Regex Whitelist=new(@"^(?:Hold|Press) '(\{\d+\})' (?:to (Excavate|Chain-harvest|Chain-paint|Chain-place|Chain-plant|Chain-swap)|over item to (whitelist|blacklist))!$",Flags);
     static Phrasebook(){
         foreach(string line in Labels.Split(new[]{'|','\n'},StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)){
@@ -90,11 +90,12 @@ internal static class Phrasebook
         var words=English.Matches(result);
         return words.Count<=3 && words.All(m=>char.IsUpper(m.Value[0])&&s.Contains(m.Value,StringComparison.Ordinal));
     }
-    internal static bool UnsafeMeaning(string s,string result) {
+    internal static bool UnsafeMeaning(string s,string result,bool dialogue=false) {
         if(Warning.IsMatch(result))return true;
         if(result.Contains("자동차") && Patterns.IsMatch(s,@"\bauto(?:matic)?\b",Flags) && !Patterns.IsMatch(s,@"\b(car|vehicle|motor)\b",Flags))return true;
         if(result.Contains("직원") && Patterns.IsMatch(s,@"\bstaff\b",Flags) && Patterns.IsMatch(s,@"\b(summons?|shoots?|fires?|mana|magic|weapon|caster|wand|projectiles?|spells?)\b",Flags))return true;
-        if(Negative.IsMatch(s) && !NegativeKo.IsMatch(result))return true;
+        if(Negative.IsMatch(s) && !NegativeKo.IsMatch(result) &&
+            !(dialogue && DialogueMeaning.NegativeRendered(s,result)))return true;
         if(BadHealth.IsMatch(s) && s.Contains('%') && !Patterns.IsMatch(result,"체력|생명|건강|피|목숨|라이프"))return true;
         if(s.Contains('%')){
             if(Patterns.IsMatch(s,@"\b(increases?|increased|higher|greater)\b",Flags) && result.Contains("감소") && !Patterns.IsMatch(s,@"reduc|decreas|less|lower",Flags))return true;

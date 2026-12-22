@@ -8,10 +8,18 @@ namespace HaneulKR;
 
 // One call corresponds to a display string, never to a key, path or command.
 // The caller owns the worker thread, cancellation, model lifetime and cache.
-internal sealed class TranslateText
+internal sealed class TranslateText : ITextTranslator
 {
     private readonly string lang;
-    private readonly Func<string,string> neural;
+    private readonly Func<ModelInput,string> neural;
+    private readonly TooltipContext labels;
+    private string owner,previous;
+    internal int Role { get; private set; }
+    public string Translate(string text,int role,string mod)
+    {
+        Role=role; owner=mod; previous=null;
+        return Run(text);
+    }
     private static readonly RegexOptions Opt = Patterns.Compile | RegexOptions.CultureInvariant;
     private static readonly Regex Lines = new(@"\r\n|[\r\n]|\\n", Opt);
     // Preserve complete icon tags; color wrappers have translatable contents.
@@ -34,10 +42,11 @@ internal sealed class TranslateText
     private static readonly Regex Defense = new(@"^(Ignores|Grants) "+Numeric+@" (?:points of )?defense$",Opt | RegexOptions.IgnoreCase);
     private static readonly Regex Break = new(@"(?<=[.?!;])\s+",Opt);
 
-    internal TranslateText(string lang,Func<string,string> neural)
+    internal TranslateText(string lang,Func<ModelInput,string> neural,TooltipContext context)
     {
         this.lang=lang;
         this.neural=neural;
+        labels=context;
     }
 
     internal string Run(string text)
@@ -49,22 +58,12 @@ internal sealed class TranslateText
             string translated=Split(text,Lines,ScriptLine,ref remaining);
             return translated==text ? null:translated;
         }
-        string exact=Known(text);
+        if(lang=="ko" && ControlLiterals.SeedRow(text) is string seed)return seed;
+        string exact=Speech(text)??(lang=="ko" && RuleLine.Candidate(text)?RuleLine.Line(Role,text):null)??Known(text);
         if(exact!=null)return exact==text?null:exact;
         int budget=24;
         var context=lang=="ko" && !text.Contains("\\n") && !Patterns.IsMatch(text,@"\r(?!\n)") ? TooltipContext.Link(text):null;
-        string result;
-        if(context==null)result=Split(text,Lines,Line,ref budget);
-        else {
-            int pos=0,index=0;
-            var str=new StringBuilder(text.Length);
-            foreach(Match sep in Lines.Matches(text)){
-                if(pos<sep.Index)str.Append(context[index]??Line(text[pos..sep.Index],ref budget));
-                index++;str.Append(sep.Value);pos=sep.Index+sep.Length;
-            }
-            if(pos<text.Length)str.Append(context[index]??Line(text[pos..],ref budget));
-            result=str.ToString();
-        }
+        string result=lang=="ko"?Siblings(text,Lines,Line,ref budget,context):Split(text,Lines,Line,ref budget);
         return result==text ? null : result;
     }
 
@@ -79,10 +78,31 @@ internal sealed class TranslateText
     private string Lookup(string value) {
         if(lang!="ko")return Lexicon.Translate(value,lang);
         if(value.Contains('\n') || value.Contains('\r'))return Lexicon.Translate(value,lang);
-        return WeaponText.Line(value) ?? SituationKorean.Phrase(value) ?? CommonLines.Find(value) ?? Phrasebook.Short(value) ?? Lexicon.Translate(value,lang) ?? StatTemplates.Translate(value) ?? CombatLanguage.Translate(value) ?? ContextKorean.Phrase(value);
+        return MechanicRules.Translate(value) ?? WeaponText.Line(value) ?? SituationKorean.Phrase(value) ?? CommonLines.Find(value) ?? Phrasebook.Short(value) ?? Lexicon.Translate(value,lang) ?? StatTemplates.Translate(value) ?? CombatLanguage.Translate(value) ?? ContextKorean.Phrase(value);
     }
 
     private delegate string Part(string s,ref int budget);
+    private string Siblings(string text,Regex delimiter,Part part,ref int budget,string[] reviewed=null)
+    {
+        var first=delimiter.Match(text);
+        if(!first.Success)return part(text,ref budget);
+        string saved=previous;
+        var line=new StringBuilder(text.Length);
+        int offset=0,index=0;
+        try {
+            for(var sep=first;;sep=sep.NextMatch()){
+                int end=sep.Success?sep.Index:text.Length;
+                var current=text[offset..end];
+                if(current.Length>0)line.Append(reviewed?[index]??part(current,ref budget));
+                if(!sep.Success)break;
+                previous=string.IsNullOrWhiteSpace(current)?null:current;
+                index++;
+                line.Append(sep.Value);
+                offset=sep.Index+sep.Length;
+            }
+            return line.ToString();
+        }finally{previous=saved;}
+    }
     private static string Split(string s,Regex delimiter,Part part,ref int budget)
     {
         int start=0;
@@ -105,23 +125,46 @@ internal sealed class TranslateText
         return Line(s,ref budget);
     }
 
+    private string Speech(string s)=>lang=="ko" && Role is KoreanRole.Dialogue or KoreanRole.Casual or KoreanRole.Commanding
+        ?Conversation.Translate(s,Role,labels,owner):null;
+
     private string Line(string s,ref int budget)
     {
-        string result=Known(s);
+        if(lang=="ko" && ControlLiterals.SeedRow(s) is string seed)return seed;
+        if(lang=="ko" && Role==KoreanRole.Menu && ControlLiterals.Instruction(s) is string format)return format;
+        if(lang=="ko" && Role==KoreanRole.Menu && s.Contains('|')){
+            string prior=previous;
+            try{
+                previous=null;
+                string options=ControlLiterals.Options(s,Line,ref budget);
+                if(options!=null)return options;
+            }finally{previous=prior;}
+        }
+        if(lang=="ko" && RuleLine.Line(Role,s) is string mechanism)return mechanism;
+        if(lang=="ko" && Role==KoreanRole.Effect && s.Contains("[i",StringComparison.Ordinal) &&
+            EquipmentLines.Line(s) is string equipment)return equipment;
+        string result=Speech(s)??Known(s);
         if(result!=null)return result;
         if(lang=="ko"){
+            string instruction=NamedActions.Line(s,labels,owner)??InterfaceLanguage.Line(s);
+            if(instruction!=null)return instruction;
             var icons=Icons.Match(s);
             if(icons.Success && icons.Length<s.Length){
                 string inner=s[icons.Length..];
-                string term=Known(inner);
+                string term=RuleLine.Line(Role,inner)??Known(inner)??NamedActions.Line(inner,labels,owner)??InterfaceLanguage.Line(inner);
                 if(term!=null)return icons.Value+term;
             }
             if(s.StartsWith("[c/",StringComparison.Ordinal)&&s.Length>11&&s[9]==':'&&s.EndsWith(']')&&s.IndexOf(']')>=10){
-                var core=Known(s[10..^1]);
+                string inner=s[10..^1];
+                var core=RuleLine.Line(Role,inner)??Known(inner)??NamedActions.Line(inner,labels,owner)??InterfaceLanguage.Line(inner);
                 if(core!=null)return s[..10]+core+"]";
             }
         }
         if(OtherScript.IsMatch(lang=="ko"?Invented.Replace(s,""):s) || UnsafeInput.IsMatch(Markup.Replace(s,"")))return s;
+        if(lang=="ko" && budget>0 && InlineFormat.Prepare(s) is { } mask){
+            var preserved=mask.Restore(Phrase(mask.Masked,ref budget));
+            if(preserved!=null)return preserved;
+        }
         if(lang=="ko" && ContextKorean.Split(s,out var lead,out var body)){
             string act=Split(body,Markup,Phrase,ref budget);
             if(act!=body && Patterns.IsMatch(act,"[가-힣]"))return lead+act;
@@ -135,15 +178,23 @@ internal sealed class TranslateText
     {
         string s=raw.Trim();
         if(!English.IsMatch(s))return raw;
-        string translated=Known(s);
+        string translated=Speech(s)??Known(s);
         if(translated==null) {
             int a=0,b=s.Length;
-            while(a<b && "•*'\"‘“(「".Contains(s[a]))a++;
-            while(b>a && "'\"’”)」".Contains(s[b-1]))b--;
+            while(a<b && "•*'\"‘“「".Contains(s[a]))a++;
+            while(b>a && "'\"’”」".Contains(s[b-1]))b--;
+            // A trailing parenthesis may belong to a subtitle or an identifier.
+            // Only unwrap a pair if it encloses the entire phrase.
+            if(b-a>2 && s[a]=='(' && s[b-1]==')'){
+                int level=1;
+                for(int i=a+1;i<b-1&&level>0;i++)
+                    level+=s[i]=='('?1:s[i]==')'?-1:0;
+                if(level==1){a++;b--;}
+            }
             if(a!=0 || b!=s.Length)
                 translated=s[..a]+Phrase(s[a..b],ref budget)+s[b..];
             else if(lang=="ko" && s.Length>=12 && Sentence.IsMatch(s) && (s.Length>=44 || s.Contains('!') || s.Contains('?')) && !s.Contains('{') && !s.Contains('}'))
-                translated=Split(s,Sentence,Phrase,ref budget);
+                translated=DialogueBundle(s,ref budget)??Siblings(s,Sentence,Phrase,ref budget);
             else if(s.Length<=165)
                 translated=ShortText(s,ref budget);
             else if(Break.IsMatch(s))
@@ -159,6 +210,24 @@ internal sealed class TranslateText
         if(translated==null || translated==s)return raw;
         int start=raw.Length-raw.TrimStart().Length;
         return raw[..start]+translated+raw[(start+s.Length)..];
+    }
+
+    // A coherent, short utterance may share its subject and tone. Never join
+    // lines, markup, commands, or a pair with an unambiguous registered referent.
+    // All normal validation still applies if the combined pass is declined.
+    string DialogueBundle(string s,ref int budget)
+    {
+        if(!Conversation.IsSpeech(Role)||budget<5||neural==null||
+            !SpeechLines.Eligible(s))return null;
+        string[] parts=Sentence.Split(s);
+        if(parts.Length is <2 or >3)return null;
+        for(int i=0;i<parts.Length;i++){
+            if(Speech(parts[i])!=null || Known(parts[i])!=null)return null;
+            if(i>0 && BoundReference.TryCreate(Role,parts[i-1],parts[i],n=>labels?.QuestName(owner,n))!=null)return null;
+        }
+        string answer=ShortText(s,ref budget);
+        if(answer==null || !SpeechLines.Sound(parts,answer))return null;
+        return answer;
     }
 
     static readonly Regex Emphasis=new(@"\b(?:YOU|WE|YOUR|CANNOT|DOES|DO|THE|IS|ARE|HAS|HAVE|SHALL|ATTACK|HIT|MUST|WHERE|ARE|NOT|WILL|GET|OUR|BE|ARE|ISN'T|DOESN'T|DON'T|CAN'T)\b",Opt);
@@ -219,20 +288,49 @@ internal sealed class TranslateText
         if(s.Contains('_') || s.Contains("{{") || s.Contains("}}"))return null;
         string body=Slot.Replace(s,"");
         if(body.Contains('{') || body.Contains('}'))return null;
+        var reference=lang=="ko" && previous!=null?
+            BoundReference.TryCreate(Role,previous,s,n=>labels?.QuestName(owner,n)):null;
+        if(reference!=null){
+            if(Role==KoreanRole.Effect && ImpactLanguage.Resolve(reference) is string collision)return collision;
+            var contextual=Predict(s,reference,ref budget);
+            if(contextual!=null)return contextual;
+        }
+        if(budget>1 && lang=="ko" && Role==KoreanRole.Effect && s.Contains(" melee ",StringComparison.OrdinalIgnoreCase)){
+            var constrained=Predict(s,null,ref budget,true);
+            if(constrained!=null)return constrained;
+        }
+        return budget>0?Predict(s,null,ref budget):null;
+    }
+    private string Predict(string s,BoundReference reference,ref int budget,bool protectClasses=false)
+    {
         var replacements=new List<(string marker,string original)>();
         int seed=721;
-        string Marker(Match m){
+        if(reference!=null){
+            replacements.Add(("721",reference.Label));
+            seed++;
+        }
+        string Reserve(string display){
             string marker;
             do {marker=(seed++).ToString(System.Globalization.CultureInfo.InvariantCulture);}
             while(s.Contains(marker,StringComparison.Ordinal));
-            replacements.Add((marker,m.Value));
+            replacements.Add((marker,display));
             return marker;
         }
-        string prompt=Protected.Replace(s,Marker);
+        string Marker(Match m)=>Reserve(m.Value);
+        string current=reference?.Current??s;
+        string prompt=lang=="ko" && Role!=KoreanRole.Name && labels!=null?
+            labels.MarkNames(owner,current,Reserve):current;
+        if(protectClasses){
+            var marked=WeaponClass.Protect(prompt,Reserve);
+            if(marked==prompt)return null;
+            prompt=marked;
+        }
+        prompt=Protected.Replace(prompt,Marker);
         if(lang=="ko")prompt=Invented.Replace(prompt,Marker);
-        if(replacements.Count>8 || prompt.Length>190)return null;
+        if(replacements.Count>8 || prompt.Length>190 || lang=="ko" && replacements.Count>0 && !English.IsMatch(prompt))return null;
         budget--;
-        string answer=neural(prompt)?.Trim();
+        string answer=neural(new ModelInput(Role,prompt,reference?.Prior))?.Trim();
+        if(reference!=null && !MeaningCheck.FitsCurrent(prompt,answer))return null;
         if(string.IsNullOrEmpty(answer) || answer.Length>Math.Max(24,prompt.Length*3) ||
             answer.Length*7<prompt.Length || Noisy.IsMatch(answer) ||
             string.Equals(answer,prompt,StringComparison.OrdinalIgnoreCase))return null;
@@ -252,7 +350,8 @@ internal sealed class TranslateText
         foreach(var item in replacements){
             int i=answer.IndexOf(item.marker,StringComparison.Ordinal);
             if(i<0 || answer.IndexOf(item.marker,i+item.marker.Length,StringComparison.Ordinal)>=0)return null;
-            answer=answer[..i]+item.original+answer[(i+item.marker.Length)..];
+            answer=lang=="ko"?BoundReference.Restore(answer,i,item.marker,item.original):
+                answer[..i]+item.original+answer[(i+item.marker.Length)..];
         }
         return lang=="ko"?KoreanReview.Josa(answer):answer;
     }
@@ -267,11 +366,11 @@ internal sealed class TranslateText
     private static readonly Regex Fragments = new(@"\b[a-zA-Z]{3,}",Opt);
     private static readonly Regex Trigger = new(@"\b(?:when|if|upon being|being|after being|when you are|if you are) (?:struck|hit|hurt|damaged|attacked)\b",Opt|RegexOptions.IgnoreCase);
 
-    private static bool Unreliable(string prompt,string answer,string language)
+    private bool Unreliable(string prompt,string answer,string language)
     {
         if(language is not ("ko" or "ja"))return false;
         if(Fragments.Matches(answer).Count>0 && (language!="ko" || !Phrasebook.AllowMixed(prompt,answer)))return true;
-        if(language=="ko" && Phrasebook.UnsafeMeaning(prompt,answer))return true;
+        if(language=="ko" && Phrasebook.UnsafeMeaning(prompt,answer,Conversation.IsSpeech(Role)))return true;
         if(Patterns.IsMatch(answer,"상품문의|장바구니|무료 배송|중고나라|쇼핑몰|판매자 문의|판매가격|구매후기|商品のお問い合わせ|カートに入|送料無料"))return true;
         if(language=="ja" && prompt.Contains("chest",StringComparison.OrdinalIgnoreCase) && answer.Contains('胸'))return true;
         if(language=="ja" && prompt.StartsWith("Summons ",StringComparison.OrdinalIgnoreCase) && !Patterns.IsMatch(answer,"召喚|呼び出|呼ぶ"))return true;
@@ -279,7 +378,7 @@ internal sealed class TranslateText
         if(Trigger.IsMatch(prompt) &&
             !(language=="ko"?Patterns.IsMatch(answer,"피격|피해를? 받|공격(?:을)? 받|맞으|맞을|당하|당할"):Patterns.IsMatch(answer,"被弾|受け|攻撃され|ダメージを負")))return true;
         if(language=="ko") {
-            if(KoreanReview.Unsafe(prompt,answer))return true;
+            if(KoreanReview.Unsafe(prompt,answer)||MeaningCheck.ReversedEffect(prompt,answer))return true;
             if(prompt.Contains("chest",StringComparison.OrdinalIgnoreCase) && answer.Contains("가슴"))return true;
             if(prompt.Contains("inventory",StringComparison.OrdinalIgnoreCase) && answer.Contains("재고"))return true;
             if(Patterns.IsMatch(prompt,@"\b(?:life|health)\b",RegexOptions.IgnoreCase) && answer.Contains("명의"))return true;
@@ -395,4 +494,3 @@ internal sealed class TranslateText
         return false;
     }
 }
-

@@ -102,7 +102,7 @@ public sealed class LiteralSystem : ModSystem
             }
             // Only the verified client formatter sees the shorter line. The dialogue
             // instance keeps all original typewriter frames and its end trigger.
-            if (profile.ModName == "Redemption" && profile.Version == "0.8.0.5010" && language == "ko")
+            if (profile.ModName == "Redemption" && (profile.Version is "0.8.0.5010" or "0.8.0.5020") && language == "ko")
             {
                 try
                 {
@@ -324,10 +324,10 @@ public sealed class LiteralSystem : ModSystem
             new Target(0x060093AF, "Redemption.Globals.SludgeSpoonCondition", "GetConditionDescription", new Line[] {
                 new Line("DCD8450ED5AF371FF88743A9A10FCDEFF08CDE9AF704754BA036741DEB015863", "다른 점액 덩어리를 흡수한 수에 따라 드롭 확률 증가", "ほかのスライムを吸収した数に応じてドロップ率が上昇", 1) }),
         });
-        // Only the inspected 5010 build qualifies. Keep the 5000 line digests
+        // The inspected 5010 and 5020 share sites. Keep the 5000 line digests
         // and method identities, with an explicit token map, never an offset.
         if (ModLoader.TryGetMod("Redemption", out var installed) &&
-            installed.Version.ToString() == "0.8.0.5010")
+            (installed.Version.ToString() is "0.8.0.5010" or "0.8.0.5020"))
         {
             redemption = redemption with
             {
@@ -421,6 +421,80 @@ public sealed class LiteralSystem : ModSystem
                 new Target(0x0600481E, "Redemption.NPCs.Friendly.SpiritSummons.SunkenParrot_SS", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
                 new Target(0x06008CA4, "Redemption.Items.Armor.PostML.FlockKeeper.SpiritSheep", "ModifyTypeName", new Line[] { new Line("B8071BD76CF62A7999FCE95A8AB9E69B7B167721B8348F1F61EA7DBB2343C0D9", "의 ", "の", 1) }),
             }).ToArray() };
+        // 5020 has 53 changed metadata tokens. The 56 method bodies, literal
+        // hashes, call counts and owner sites were compared with the 5010 build.
+        // Require the exact module ID here, then all existing per-site checks.
+        if (redemption.Version == "0.8.0.5010" && installed?.Version.ToString()=="0.8.0.5020")
+        {
+            redemption = redemption with
+            {
+                Version = "0.8.0.5020",
+                Build = new Guid("316e2469-cbf2-4b69-8e3e-79e25e026d4e"),
+                Methods = redemption.Methods.Select(site => site with
+                {
+                    Token = site.Token switch
+                    {
+                        0x06000103 => 0x06000103,
+                        0x06000104 => 0x06000104,
+                        0x06000105 => 0x06000105,
+                        0x06006784 => 0x06006787,
+                        0x060094B3 => 0x060094B5,
+                        0x06007216 => 0x06007219,
+                        0x0600748E => 0x06007491,
+                        0x0600752F => 0x06007531,
+                        0x060074AD => 0x060074B0,
+                        0x06007996 => 0x06007998,
+                        0x06008F8C => 0x06008F8E,
+                        0x06008FE3 => 0x06008FE5,
+                        0x06009378 => 0x0600937A,
+                        0x0600937D => 0x0600937F,
+                        0x06009380 => 0x06009382,
+                        0x06009384 => 0x06009386,
+                        0x06009388 => 0x0600938A,
+                        0x0600938C => 0x0600938E,
+                        0x06009390 => 0x06009392,
+                        0x06009394 => 0x06009396,
+                        0x06009398 => 0x0600939A,
+                        0x0600939C => 0x0600939E,
+                        0x060093A0 => 0x060093A2,
+                        0x060093A4 => 0x060093A6,
+                        0x060093A8 => 0x060093AA,
+                        0x060093AC => 0x060093AE,
+                        0x060093B0 => 0x060093B2,
+                        0x060093B4 => 0x060093B6,
+                        0x060093C4 => 0x060093C6,
+                        0x060032BF => 0x060032C2,
+                        0x060035F8 => 0x060035FB,
+                        0x06003D21 => 0x06003D24,
+                        0x0600455A => 0x0600455D,
+                        0x060045A0 => 0x060045A3,
+                        0x060045B1 => 0x060045B4,
+                        0x060045C2 => 0x060045C5,
+                        0x060045D1 => 0x060045D4,
+                        0x06004635 => 0x06004638,
+                        0x06004653 => 0x06004656,
+                        0x0600467F => 0x06004682,
+                        0x06004695 => 0x06004698,
+                        0x060046BB => 0x060046BE,
+                        0x060046DD => 0x060046E0,
+                        0x060046F8 => 0x060046FB,
+                        0x06004712 => 0x06004715,
+                        0x0600472F => 0x06004732,
+                        0x06004740 => 0x06004743,
+                        0x06004756 => 0x06004759,
+                        0x0600476F => 0x06004772,
+                        0x06004784 => 0x06004787,
+                        0x060047A4 => 0x060047A7,
+                        0x060047C2 => 0x060047C5,
+                        0x06004803 => 0x06004806,
+                        0x06004811 => 0x06004814,
+                        0x0600481E => 0x06004821,
+                        0x06008CA4 => 0x06008CA6,
+                        _ => 0
+                    }
+                }).Where(site => site.Token != 0).ToArray()
+            };
+        }
         yield return redemption;
         yield return new Profile("DragonLens", "2.2", new Guid("6ab97438-5b21-4c10-aad9-cce84c150581"), new string[] { "DragonLensKR" }, new Target[]
         {

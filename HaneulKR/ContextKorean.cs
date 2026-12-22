@@ -6,13 +6,12 @@ namespace HaneulKR;
 
 // Formatting tokens are kept outside model-generated prose. Never send player text to this parser.
 internal static class ContextKorean {
-    static readonly RegexOptions O=RegexOptions.CultureInvariant|Patterns.Compile;
+    static readonly RegexOptions O=RegexOptions.CultureInvariant|RegexOptions.None;
     static readonly Regex Proper=new(@"^(?:(?:The|An|A|an|a|the) )?(?:[A-Z][a-zA-Z'-]*|[0-9]+)(?: (?:of |the |and |of the )?(?:[A-Z][a-zA-Z'-]*|[0-9]+)){0,5}$",O);
     static readonly Regex Entity=new(@"^(?<op>summons?|spawns?|summoning|transforms? into|defeat|defeating|after defeating|before defeating|upon defeating|after killing|dropped by|drops from|obtained from|sold by|purchased from|crafted at|crafted from|crafted with|requires|contains|used to craft|used to summon|opens?|unlocks?|grants immunity to|immune to|immunity to|inflicts?|grants?|converts? into|apply|gives? you|catch|find) (?:the |an? )?(?<who>.+?)(?<tail> to fight for you| to fight by your side| to assist you| to follow you| to protect you| that follows you| that fights for you| that attacks enemies| that protects you| after hardmode| in hardmode|, in hardmode| at night| during the day| on hit| when equipped| on enemies| debuff| buff)?$",O|RegexOptions.IgnoreCase);
     static readonly Regex Cmd=new(@"^(?:(?<mode>Press|Hold|Holding|Pressing|Release|Tap|Double tap|Use|Click|Releasing) )?(?<key><left>|<right>|\[[A-Z][A-Z0-9_]+\]|\{\d+\}|(?:right|left)[ -]click|Shift|Alt|Ctrl)(?: (?:to|will)|[:,]) (?<action>[a-zA-Z][^<>]{2,105})$",O|RegexOptions.IgnoreCase);
     static readonly Regex Tagged=new(@"^(?:\{\d+\}|\[(?:cebuff|cbuffplr|cbuff|i|npc|item|i/[a-zA-Z0-9]+):[a-zA-Z0-9_./-]+\])$",O);
     static readonly Regex Expose=new(@"^(?<head>Press|Hold|Holding|Pressing|Releasing|Release|Double tap) (?<key><left>|<right>|\[[A-Z][A-Z0-9_]+\]|\{\d+\})$",O|RegexOptions.IgnoreCase);
-    static readonly Regex Results=new(@"^(?:after |once )?(?:the )?(.+?) (?:is|has been|was) (defeated|slain|killed|destroyed|unlocked|enabled|disabled)$",O|RegexOptions.IgnoreCase);
     static readonly Regex Starts=new(@"^(?<when>When you are hit|When you take damage|When hit|On hit|When struck|Upon being hit|After being hit|On critical hit|While equipped|When enabled|When disabled|If enabled|If disabled|When you hit an enemy|After taking damage|When used|If you are hit|Upon hitting an enemy|On enemy hit|On kill|Hitting an enemy|At night|During the day), (?<effect>.{5,142})$",O|RegexOptions.IgnoreCase);
     static readonly Regex KeyValue=new(@"^(?<head>damage|crit chance|critical strike chance|duration|mana|ammo|health|type|mode|distance|range|cooldown|defense|level|speed|cost|price|time left|amount|capacity|progress|total|power|energy|charge|stored|status|count|current|bonus|value|quantity|damage reduction|dps|knockback|rarity|owner|players?|tier|score|time|radius|width|height|size|remaining|stacks?|version|difficulty|boss|item|target|key|material|source|value|effect|page|wave|stage|phase)(?<sep>:? +)(?<value>(?:\{[A-Za-z_0-9:.-]+\}|[+-]?\d+(?:\.\d+)?)(?: ?/ ?(?:\{[A-Za-z_0-9:.-]+\}|\d+))?%?)(?<end> seconds?| minutes?| hours?| tiles?| blocks?| stacks?| coins?|x|s)?$",O|RegexOptions.IgnoreCase);
     static readonly Dictionary<string,string> UI=new(StringComparer.OrdinalIgnoreCase);
@@ -74,11 +73,7 @@ internal static class ContextKorean {
         }
         m=Expose.Match(s);
         if(m.Success)return CombatLanguage.KeyText(m.Groups["key"].Value,m.Groups["head"].Value);
-        m=Results.Match(s);
-        if(m.Success && Name(m.Groups[1].Value) is string obj){
-            string result=m.Groups[2].Value.ToLowerInvariant() switch{"enabled"=>"활성화","disabled"=>"비활성화","destroyed"=>"파괴","unlocked"=>"해금",_=>"처치"};
-            return obj+" "+result+(s.StartsWith("after ",StringComparison.OrdinalIgnoreCase)||s.StartsWith("once ",StringComparison.OrdinalIgnoreCase)?" 후":" 완료");
-        }
+        if(ProgressState.Resolve(s,Name) is string resultFlag)return resultFlag;
         m=Entity.Match(s);
         if(!m.Success || Name(m.Groups["who"].Value) is not string name)return null;
         string tail=m.Groups["tail"].Value.ToLowerInvariant();

@@ -8,28 +8,66 @@ namespace HaneulKR;
 // Context is local to one run. Do not modify a reviewed line or the user's own translations.
 internal sealed class TooltipContext {
     static readonly RegexOptions O=Patterns.Compile|RegexOptions.CultureInvariant;
-    static readonly Regex Label=new(@"^Mods\.([A-Za-z0-9_]+)\.(?:Items|NPCs|Projectiles|Buffs|Mounts|Tiles|Walls)\..+\.DisplayName$",O);
+    static readonly Regex Label=new(@"^Mods\.([A-Za-z0-9_]+)\.(?:Items|NPCs|Projectiles|Buffs|Mounts|Tiles|Walls|Biomes|Abilities|Skills)\..+\.DisplayName$",O);
     static readonly Regex Name=new(@"^[A-Z][a-zA-Z'-]+(?: (?:of |of the |the |and )?[A-Z][a-zA-Z'-]+){1,4}$",O);
     static readonly Regex Hangul=new(@"^[가-힣][가-힣 ·'-]{1,60}$",O);
+    // Single words can be ambiguous in prose ("Can", "The", "Power").
+    // They may fill an explicit noun slot, never a free-text substitution.
+    static readonly Regex Single=new(@"^(?:[A-Z][A-Za-z'-]{2,42}|(?:[A-Z]\.){2,6} [A-Z][A-Za-z'-]{1,28})$",O);
+    static readonly Regex Dotted=new(@"^(?:[A-Z]\.){2,6} [가-힣][가-힣 ·'-]{1,48}$",O);
     static readonly Regex Ignore=new(TextTokens.Special+@"|\{[^{}\r\n]*\}|\[[^:\]\r\n]+:[^\]\r\n]*\]|<[^>\r\n]+>|[A-Za-z0-9_]+(?:[./\\][A-Za-z0-9_-]+)+",O);
     static readonly Regex Word=new(@"(?<![a-zA-Z0-9_.])(?:[A-Z][a-zA-Z'-]+)(?: (?:of |of the |the |and )?[A-Z][a-zA-Z'-]+){1,4}(?![a-zA-Z0-9_])",O);
     static readonly Regex SafeUse=new(@"\.(?:Tooltip|Description|Dialogue|Chat|Lore|Help|Bestiary|SetBonus|SpawnInfo|Tips)(?:\.|$)",O);
     readonly Dictionary<string,Dictionary<string,string>> byMod=new(StringComparer.Ordinal);
     internal void Add(string key,string text,Func<string,string> vetted) {
-        if(text==null || text.Length>64 || !text.Contains(' ') || !key.EndsWith(".DisplayName",StringComparison.Ordinal))return;
+        if(text==null || text.Length is <3 or >64 || !key.EndsWith(".DisplayName",StringComparison.Ordinal))return;
         var m=Label.Match(key);
-        if(!m.Success || !Name.IsMatch(text) || text.StartsWith("The ",StringComparison.Ordinal))return;
+        bool single=Single.IsMatch(text);
+        if(!m.Success || !(single||Name.IsMatch(text)) || text.StartsWith("The ",StringComparison.Ordinal))return;
         string val=vetted(key)??GameTerms.Translate(key,text);
-        if(val==null||!Hangul.IsMatch(val))return;
+        if(val==null||!Hangul.IsMatch(val)&&!(Dotted.IsMatch(val)&&text.StartsWith(val[..val.IndexOf(' ')],StringComparison.Ordinal)))return;
         string mod=m.Groups[1].Value;
         if(!byMod.TryGetValue(mod,out var names))byMod[mod]=names=new(StringComparer.Ordinal);
         if(names.TryGetValue(text,out var prev) && prev!=val)names[text]=null;
         else names[text]=val;
     }
+    // Calculated only during the single-threaded scan, after all names were registered.
+    readonly Dictionary<string,string> signatures=new(StringComparer.Ordinal);
+    internal string Signature(string owner){
+        if(!byMod.TryGetValue(owner,out var names))return "";
+        if(!signatures.TryGetValue(owner,out var result)){
+            var rows=names.OrderBy(k=>k.Key,StringComparer.Ordinal)
+                .Select(p=>p.Key.Length+":"+p.Key+(p.Value?.Length??-1)+":"+p.Value);
+            signatures[owner]=result=SourceRules.Id(owner,string.Concat(rows));
+        }
+        return result;
+    }
     // Exact English names only. A collision in this mod's display names is stored
     // as null so that quest requirements can fall back to the normal translator.
     internal string QuestName(string owner,string phrase)=>
         byMod.TryGetValue(owner,out var names) && names.TryGetValue(phrase,out var found) ? found : null;
+    // Distinguish a missing term from an ambiguous one. Only a missing
+    // term is allowed to fall back to the independent common-noun list.
+    internal bool Registered(string owner,string text,out string translation)
+    {
+        translation=null;
+        return owner!=null && byMod.TryGetValue(owner,out var names) && names.TryGetValue(text,out translation);
+    }
+    // Do this before translating a sentence. Waiting until afterwards loses
+    // a name if the network interprets it as ordinary words. A marker must
+    // survive the numeric and slot checks before it can be restored.
+    internal string MarkNames(string owner,string phrase,Func<string,string> mark)
+    {
+        if(string.IsNullOrEmpty(owner) || !phrase.Contains(' ') ||
+           !byMod.TryGetValue(owner,out var names))return phrase;
+        return Word.Replace(phrase,m=>{
+            var word=m.Value;
+            if(names.TryGetValue(word,out var label))return label==null?word:mark(label);
+            if(word.StartsWith("The ",StringComparison.Ordinal) &&
+               names.TryGetValue(word[4..],out label) && label!=null)return mark(label);
+            return word;
+        });
+    }
     internal string Resolve(string key,string original,string value){
         if(value==null||!SafeUse.IsMatch(key)||value.Length<4||!value.Contains(' ')||!Word.IsMatch(value))return value;
         if(!byMod.TryGetValue(key.Split('.',3)[1],out var names))return value;

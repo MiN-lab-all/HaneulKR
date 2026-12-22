@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using System.Collections.Generic;
 namespace HaneulKR;
 internal static class KoreanReview {
-    static readonly RegexOptions O=Patterns.Compile|RegexOptions.CultureInvariant|RegexOptions.IgnoreCase;
+    static readonly RegexOptions O=RegexOptions.None|RegexOptions.CultureInvariant|RegexOptions.IgnoreCase;
     static readonly Regex Equip=new(@"\b(?:health|mana|buffs?|debuffs?|life regen|hits?|minions?|sentries|projectiles?|crit|critical|defense|arrows?|bullets?|melee|ranged|magic|stealth|knockback|weapons?|armor|summons?|enemies|attacks?|damage|amulet|accessor(?:y|ies)|monsters?|cooldown|potion|boss|equipped)\b",O);
     static readonly Regex Neg=new(@"\b(?:no longer|doesn't|does not|won't|will not|cannot|can't|can not|not able to|never|isn't|is not|aren't|are not|don't|do not|not affected by|without consuming|unable to|prevents?)\b",O);
     static readonly Regex NegKo=new(@"않|못|없|안 |금지|불가|아니|아닙|아님|아닌|막|말|피하|방지|금물|차단|무효|해제|제외|무시|면역|비활성|미적용|필요 없이|억제|불능|마세요|제한|무관|지우|안되|안됩|불가능|말아|보호|봉인|중단|하지 마|무소모",O);
@@ -62,6 +62,7 @@ internal static class KoreanReview {
         if(Has(eng,"knockback"))ko=ko.Replace("녹백","넉백").Replace("노크백","넉백").Replace("노크 백","넉백");
         if(Has(eng,"cooldown"))ko=ko.Replace("냉각 시간","재사용 대기시간").Replace("쿨 다운","재사용 대기시간").Replace("쿨다운","재사용 대기시간").Replace("쿨타임","재사용 대기시간");
         if(Has(eng,"life")&&Patterns.IsMatch(eng,@"\d|life (?:regeneration|steal|regen|drain)|maximum life|max life|loses? life",O))ko=ko.Replace("생명력","체력").Replace("생명 점수","체력").Replace("인생","체력").Replace("수명","체력");
+        if(Has(eng,"life steal")||Has(eng,"lifesteal")||Has(eng,"life-steal"))ko=ko.Replace("체력 흡수","생명력 흡수").Replace("생명력 훔치기","생명력 흡수");
         if(Has(eng,"hp")&&Patterns.IsMatch(eng,@"\bHP\b",O))ko=ko.Replace("마력","체력");
         if(Has(eng,"mana")&&Has(eng,"regen"))ko=ko.Replace("마나 재생산","마나 재생");
         if(Has(eng,"immune"))ko=ko.Replace("면역력이 있습니다","면역입니다");

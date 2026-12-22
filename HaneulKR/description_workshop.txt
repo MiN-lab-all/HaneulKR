@@ -12,14 +12,14 @@
 [*]처음에는 메뉴에 머물면 더 빠릅니다. 월드에서는 채팅에 /haneul 을 입력해 진행 상황을 확인하세요. 번역 결과는 이 컴퓨터에 저장됩니다.
 [/list]
 [b]한국어 번역[/b]
-적중과 피격, 완전 충전과 발사 중단, 중첩과 재사용 대기시간을 구분하는 규칙과 교정 사전을 사용합니다. 숫자, 변수, 특수 태그와 줄바꿈을 검사합니다. 이미 한국어인 문구는 보존하며 안전하게 처리하기 어려운 문구는 원문으로 남길 수 있습니다. 다른 번역 모드와 겹치면 한쪽만 켜고 비교해 보세요.
+적중과 피격, 완전 충전과 발사 중단, 중첩과 재사용 대기시간을 구분하는 규칙과 교정 사전을 사용합니다. 0.8.0의 영어→한국어 모델은 게임 문장으로 추가 학습했습니다. 같은 문구도 아이템 설명인지 NPC 대사인지에 따라 다르게 처리합니다. 숫자, 변수, 특수 태그와 줄바꿈을 검사합니다. 이미 한국어인 문구는 보존하며 안전하게 처리하기 어려운 문구는 원문으로 남길 수 있습니다. 다른 번역 모드와 겹치면 한쪽만 켜고 비교해 보세요.
 
 [b]범위와 성능[/b]
 한국어를 선택하면 메인 메뉴와 본편 아이템 이름·설명, 접두사, 버프, NPC 이름과 대사, 낚시 퀘스트, 행복도, 생물 도감을 번역합니다. 모드가 직접 그리는 일부 문구는 영어로 남을 수 있습니다. 별도 본편 패치와 겹치면 하늘 설정의 ‘본편 한국어 번역’을 끄세요. 코드에 직접 쓴 문구와 그림 자막은 지원하는 일부 모드와 버전에 한해 한국어·일본어로 표시합니다. 왼쪽 Alt를 누르면 자막을 숨깁니다. 화면 전체의 글자를 읽는 기능은 없습니다.
 약 600 MB, Windows x64 클라이언트에서 시험했습니다. 첫 번역에는 CPU와 추가 메모리가 필요합니다. 월드에서 끊김이 있으면 In-world speed를 Menu only로 설정하세요. 고유명사, 농담, 복잡한 전투 조건은 오역되거나 영문이 남을 수 있습니다.
 
 [h2]English | Translate your mods offline[/h2]
-Haneul translates English mod text on your computer. Subscribe once for the language models, glossary and Korean corrections. No additional app, translation account, API key or per-use fee. Client-side only.
+Haneul translates English mod text on your computer. Subscribe once for the language models, glossary and Korean corrections. No additional app, translation account, API key or per-use fee. Client-side only. Version 0.8.0 uses a locally fine-tuned English-to-Korean model with context for dialogue, tooltips and interface text.
 [list]
 [*]Set the game language to English, enable Haneul and reload mods.
 [*]Korean is the default target. Change the target in Mod Configuration and reload for Japanese, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Russian or Polish.
@@ -30,7 +30,7 @@ Haneul covers localization entries such as items, tooltips, dialogue and setting
 Tested on Windows x64. About 600 MB. Initial translation uses CPU and RAM. Choose Menu only if you notice stutter. Machine translation can miss names, jokes or conditions. Some strings remain unchanged to preserve formatting. If you report an issue, please include the mod name, version, target language and the affected text. Please leave out personal information.
 
 [h2]简体中文 | 本地模组翻译[/h2]
-只需订阅这一个模组。翻译模型和词典已内置，无需额外软件、API 密钥或付费翻译服务。仅在客户端运行。
+只需订阅这一个模组。翻译模型和词典已内置，无需额外软件、API 密钥或付费翻译服务。仅在客户端运行。0.8.0 使用针对游戏文本微调的英韩翻译模型，可区分角色对话、物品说明和界面文本。
 [list]
 [*]请把游戏语言设为 English，启用 Haneul 并重新加载模组。
 [*]默认目标语言为韩语。请在 Mod Configuration 中将目标语言改为 Chinese（简体中文），再重新加载模组。
@@ -40,4 +40,4 @@ Tested on Windows x64. About 600 MB. Initial translation uses CPU and RAM. Choos
 在 Windows x64 上测试，约 600 MB。首次翻译会占用处理器和内存。如有卡顿，请选择 Menu only。机器翻译可能出错，部分原文会保留。
 
 [b]Credits & licenses[/b]
-OPUS-MT by Helsinki-NLP, quantized by teamwon (CC BY 4.0). M2M100 by Facebook AI, quantized by Xenova (MIT). MiN repacked model data and implemented local C# inference. Sources, license notices and changes are included in Licenses/Models.txt. Korean rules and translations were developed with AI assistance. This is an unofficial community mod.
+OPUS-MT by Helsinki-NLP, fine-tuned and quantized by MiN (CC BY 4.0). Prior tokenizer packaging by teamwon. M2M100 by Facebook AI, quantized by Xenova (MIT). MiN repacked model data and implemented local C# inference. Sources, license notices and changes are included in Licenses/Models.txt. Korean rules and translations were developed with AI assistance. This is an unofficial community mod.

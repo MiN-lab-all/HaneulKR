@@ -1,6 +1,6 @@
 displayName = Haneul Translator | 하늘 번역 | 翻译
 author = MiN
-version = 0.7.1
+version = 0.8.0
 side = Client
 includeSource = false
 hideCode = false

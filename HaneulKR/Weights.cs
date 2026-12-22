@@ -50,7 +50,12 @@ internal sealed class Weights : Stream
         mod=source;code=name;ct=cancel;info=Manifest.Files[name];
         if(loaders>=2 && info.Chunks>1 && GC.GetGCMemoryInfo().TotalAvailableMemoryBytes>=6L*1024*1024*1024){
             try{
-                slots=new Slot[Math.Min(loaders,4)];
+                // Two extra slots cost about 32 MiB. Never enable them on a
+                // low-memory host or when the session is already in a world.
+                var info=GC.GetGCMemoryInfo();
+                bool ample=info.TotalAvailableMemoryBytes>=16L*1024*1024*1024 &&
+                    info.HighMemoryLoadThresholdBytes-info.MemoryLoadBytes>1024L*1024*1024;
+                slots=new Slot[Math.Min(loaders,ample?6:4)];
                 for(int i=0;i<slots.Length;i++)slots[i]=new Slot();
             } catch(OutOfMemoryException){slots=null;}
         }
@@ -92,7 +97,7 @@ internal sealed class Weights : Stream
             chunk?.Dispose();
             hash.Dispose();
             // If parsing or cancellation aborted the pipeline, finish the at most
-            // four in-flight blocks. No worker owns a game file or touches tML.
+            // six in-flight blocks. No worker owns a game file or touches tML.
             if(slots!=null)foreach(var slot in slots) {
                 try{slot.decode?.GetAwaiter().GetResult();}catch(Exception){}
                 slot.decode=null;
@@ -166,6 +171,14 @@ internal sealed class Linear
     internal void ProjectShared(float[] x,float[] y,Linear second,float[] target) {
         if(!Avx2.IsSupported){Scalar(x,y);second?.Scalar(x,target);return;}
         if(x.Length<cols || y.Length<rows)throw new ArgumentException();
+        Span<byte> q=stackalloc byte[cols];
+        Pack(x,q,out var inv,out var zero);
+        // One input feeds the key and value matrices. Reuse its quantized bytes.
+        ProjectPacked(q,y,inv,zero);
+        second?.ProjectPacked(q,target,inv,zero);
+    }
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    void Pack(float[] x,Span<byte> q,out float inv,out int zero) {
         ref var source=ref MemoryMarshal.GetArrayDataReference(x);
         var min=Vector256<float>.Zero;
         var max=Vector256<float>.Zero;
@@ -176,9 +189,8 @@ internal sealed class Linear
         float lo=0,hi=0;
         for(int i=0;i<8;i++){lo=Math.Min(lo,min[i]);hi=Math.Max(hi,max[i]);}
         int range=AvxVnni.IsSupported?255:127;
-        float inv=range/Math.Max(1e-12f,hi-lo);
-        int zero=(int)MathF.Round(-lo*inv);
-        Span<byte> q=stackalloc byte[cols];
+        inv=range/Math.Max(1e-12f,hi-lo);
+        zero=(int)MathF.Round(-lo*inv);
         var inv8=Vector256.Create(inv);
         var zero8=Vector256.Create(zero);
         var lim8=Vector256.Create(range);
@@ -190,9 +202,130 @@ internal sealed class Linear
             var f3=Quantize(Vector256.LoadUnsafe(ref source,(nuint)(i+24)),inv8,zero8,lim8);
             Vector256.Narrow(Vector256.Narrow(f0,f1),Vector256.Narrow(f2,f3)).AsByte().StoreUnsafe(ref dst,(nuint)i);
         }
-        // One input feeds the key and value matrices. Reuse its quantized bytes.
-        ProjectPacked(q,y,inv,zero);
-        second?.ProjectPacked(q,target,inv,zero);
+    }
+    // Project two distinct source positions while reading each immutable weight
+    // only once. The per-position rounding, zero points and output order do not change.
+    // Four available source positions share an immutable weight block. The
+    // scalar path, quantizer and autoregressive decoder are unchanged.
+    internal void ProjectFour(float[][] input,int offset,float[][] target,int to=0,
+        Linear twin=null,float[][] partner=null)
+    {
+        if(!Avx2.IsSupported || cols!=1024 || rows is not (1024 or 4096) ||
+           (twin!=null && (twin.cols!=cols || twin.rows!=rows)))throw new ArgumentException();
+        Span<byte> q=stackalloc byte[4096];
+        Span<float> inv=stackalloc float[4];
+        Span<int> zero=stackalloc int[4];
+        for(int i=0;i<4;i++){
+            var row=input[offset+i];
+            if(row.Length<cols)throw new ArgumentException();
+            Pack(row,q.Slice(1024*i,1024),out inv[i],out zero[i]);
+        }
+        Four(q,inv,zero,target,to);
+        twin?.Four(q,inv,zero,partner,to);
+    }
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    void Four(ReadOnlySpan<byte> quant,ReadOnlySpan<float> inv,ReadOnlySpan<int> zero,float[][] dst,int to)
+    {
+        if(quant.Length!=4096 || weights.Length!=rows*1024 || inv.Length!=4 || zero.Length!=4)
+            throw new ArgumentException();
+        for(int i=0;i<4;i++)if(dst[to+i].Length<rows)throw new ArgumentException();
+        ref float xa=ref MemoryMarshal.GetArrayDataReference(dst[to]);
+        ref float xb=ref MemoryMarshal.GetArrayDataReference(dst[to+1]);
+        ref float xc=ref MemoryMarshal.GetArrayDataReference(dst[to+2]);
+        ref float xd=ref MemoryMarshal.GetArrayDataReference(dst[to+3]);
+        ref int q=ref MemoryMarshal.GetReference(MemoryMarshal.Cast<byte,int>(quant));
+        ref sbyte data=ref MemoryMarshal.GetArrayDataReference(weights);
+        ref int correction=ref MemoryMarshal.GetArrayDataReference(sums);
+        ref float scale=ref MemoryMarshal.GetArrayDataReference(scales);
+        ref float intercept=ref MemoryMarshal.GetArrayDataReference(bias);
+        for(int r=0;r<rows;r+=8){
+            var a=Vector256<int>.Zero;var b=Vector256<int>.Zero;
+            var c=Vector256<int>.Zero;var d=Vector256<int>.Zero;
+            var e=Vector256<int>.Zero;var f=Vector256<int>.Zero;
+            var g=Vector256<int>.Zero;var h=Vector256<int>.Zero;
+            for(int j=0;j<256;j+=2){
+                var x=Vector256.LoadUnsafe(ref data);
+                a=Dot(a,Vector256.Create(Unsafe.Add(ref q,j)).AsByte(),x);
+                b=Dot(b,Vector256.Create(Unsafe.Add(ref q,j+256)).AsByte(),x);
+                c=Dot(c,Vector256.Create(Unsafe.Add(ref q,j+512)).AsByte(),x);
+                d=Dot(d,Vector256.Create(Unsafe.Add(ref q,j+768)).AsByte(),x);
+                var y=Vector256.LoadUnsafe(ref data,32);
+                e=Dot(e,Vector256.Create(Unsafe.Add(ref q,j+1)).AsByte(),y);
+                f=Dot(f,Vector256.Create(Unsafe.Add(ref q,j+257)).AsByte(),y);
+                g=Dot(g,Vector256.Create(Unsafe.Add(ref q,j+513)).AsByte(),y);
+                h=Dot(h,Vector256.Create(Unsafe.Add(ref q,j+769)).AsByte(),y);
+                data=ref Unsafe.Add(ref data,64);
+            }
+            var sum=Vector256.LoadUnsafe(ref correction,(nuint)r);
+            var coef=Vector256.LoadUnsafe(ref scale,(nuint)r);
+            var bias8=Vector256.LoadUnsafe(ref intercept,(nuint)r);
+            var pa=(a+e)-Vector256.Create(zero[0])*sum;
+            var pb=(b+f)-Vector256.Create(zero[1])*sum;
+            var pc=(c+g)-Vector256.Create(zero[2])*sum;
+            var pd=(d+h)-Vector256.Create(zero[3])*sum;
+            (Avx.ConvertToVector256Single(pa)*(coef/Vector256.Create(inv[0]))+bias8).StoreUnsafe(ref xa,(nuint)r);
+            (Avx.ConvertToVector256Single(pb)*(coef/Vector256.Create(inv[1]))+bias8).StoreUnsafe(ref xb,(nuint)r);
+            (Avx.ConvertToVector256Single(pc)*(coef/Vector256.Create(inv[2]))+bias8).StoreUnsafe(ref xc,(nuint)r);
+            (Avx.ConvertToVector256Single(pd)*(coef/Vector256.Create(inv[3]))+bias8).StoreUnsafe(ref xd,(nuint)r);
+        }
+    }
+
+    internal void ProjectPair(float[] a,float[] b,float[] y,float[] z,Linear second=null,float[] otherA=null,float[] otherB=null){
+        if(!Avx2.IsSupported || cols!=1024 || rows is not (1024 or 4096) ||
+           (second!=null && (second.cols!=cols || second.rows!=rows))){
+            ProjectShared(a,y,second,otherA);
+            ProjectShared(b,z,second,otherB);
+            return;
+        }
+        if(a.Length<cols||b.Length<cols)throw new ArgumentException();
+        Span<byte> qa=stackalloc byte[1024],qb=stackalloc byte[1024];
+        Pack(a,qa,out var ia,out var za);Pack(b,qb,out var ib,out var zb);
+        Pair(qa,qb,y,z,ia,ib,za,zb);
+        second?.Pair(qa,qb,otherA,otherB,ia,ib,za,zb);
+    }
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    void Pair(ReadOnlySpan<byte> qa,ReadOnlySpan<byte> qb,float[] y,float[] z,float ia,float ib,int za,int zb){
+        if(y.Length<rows||z.Length<rows||qa.Length!=cols||qb.Length!=cols)throw new ArgumentException();
+        ref int a=ref MemoryMarshal.GetReference(MemoryMarshal.Cast<byte,int>(qa));
+        ref int b=ref MemoryMarshal.GetReference(MemoryMarshal.Cast<byte,int>(qb));
+        ref sbyte data=ref MemoryMarshal.GetArrayDataReference(weights);
+        ref int correction=ref MemoryMarshal.GetArrayDataReference(sums);
+        ref float scale=ref MemoryMarshal.GetArrayDataReference(scales);
+        ref float intercept=ref MemoryMarshal.GetArrayDataReference(bias);
+        ref float first=ref MemoryMarshal.GetArrayDataReference(y);
+        ref float next=ref MemoryMarshal.GetArrayDataReference(z);
+        for(int r=0;r<rows;r+=8){
+            var x0=Vector256<int>.Zero;
+            var x1=Vector256<int>.Zero;
+            var x2=Vector256<int>.Zero;
+            var x3=Vector256<int>.Zero;
+            var y0=Vector256<int>.Zero;
+            var y1=Vector256<int>.Zero;
+            var y2=Vector256<int>.Zero;
+            var y3=Vector256<int>.Zero;
+            for(int j=0;j<256;j+=4){
+                var w0=Vector256.LoadUnsafe(ref data,0);
+                x0=Dot(x0,Vector256.Create(Unsafe.Add(ref a,j)).AsByte(),w0);
+                y0=Dot(y0,Vector256.Create(Unsafe.Add(ref b,j)).AsByte(),w0);
+                var w1=Vector256.LoadUnsafe(ref data,32);
+                x1=Dot(x1,Vector256.Create(Unsafe.Add(ref a,j+1)).AsByte(),w1);
+                y1=Dot(y1,Vector256.Create(Unsafe.Add(ref b,j+1)).AsByte(),w1);
+                var w2=Vector256.LoadUnsafe(ref data,64);
+                x2=Dot(x2,Vector256.Create(Unsafe.Add(ref a,j+2)).AsByte(),w2);
+                y2=Dot(y2,Vector256.Create(Unsafe.Add(ref b,j+2)).AsByte(),w2);
+                var w3=Vector256.LoadUnsafe(ref data,96);
+                x3=Dot(x3,Vector256.Create(Unsafe.Add(ref a,j+3)).AsByte(),w3);
+                y3=Dot(y3,Vector256.Create(Unsafe.Add(ref b,j+3)).AsByte(),w3);
+                data=ref Unsafe.Add(ref data,128);
+            }
+            var sum=Vector256.LoadUnsafe(ref correction,(nuint)r);
+            var coef=Vector256.LoadUnsafe(ref scale,(nuint)r);
+            var offset=Vector256.LoadUnsafe(ref intercept,(nuint)r);
+            var p=(x0+x1)+(x2+x3)-Vector256.Create(za)*sum;
+            var q=(y0+y1)+(y2+y3)-Vector256.Create(zb)*sum;
+            (Avx.ConvertToVector256Single(p)*(coef/Vector256.Create(ia))+offset).StoreUnsafe(ref first,(nuint)r);
+            (Avx.ConvertToVector256Single(q)*(coef/Vector256.Create(ib))+offset).StoreUnsafe(ref next,(nuint)r);
+        }
     }
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     void ProjectPacked(ReadOnlySpan<byte> q,float[] y,float inv,int zero) {

@@ -1,10 +1,79 @@
 # 하늘 · Haneul Translator · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [v0.7.1](https://github.com/MiN-lab-all/HaneulKR/releases/tag/v0.7.1) · [v0.7.0 → v0.7.1](https://github.com/MiN-lab-all/HaneulKR/compare/v0.7.0...v0.7.1)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3859689350) · [GitHub Releases](https://github.com/MiN-lab-all/HaneulKR/releases)
+
+## 0.8.0
+
+[한국어](#한국어) · [English](#english) · [简体中文](#简体中文)
+
+### 한국어
+
+**새 모드에서도 NPC의 말과 아이템 설명을 구분해 번역합니다.** 게임 문구로 영어→한국어 모델을 추가 학습했습니다. 번역은 모드가 내 컴퓨터에서 처리합니다. 별도 프로그램이나 API 키는 필요 없습니다.
+
+- **전투 설명**에서 적중과 피격, 완전 충전 시 발사 불가와 발사를 멈췄을 때의 효과를 더 정확히 구분합니다. 마나 소모량이 20% 감소하는 경우와 원래의 20%로 줄어드는 경우도 구분합니다.
+- **대사와 메뉴**에서는 화자의 말투와 앞 문장을 참고하고, 같은 줄의 선택지에 따라 단어의 뜻을 판단합니다. 월드 시드의 앞자리 0, 대소문자, 태그, 변수와 줄바꿈을 보호합니다.
+- **모드별 교정**으로 Calamity Overhaul의 테라 칼날 투사체 설명, Split의 후방 방어 효과, Mod of Redemption의 감전과 이동 속도 설명을 다듬었습니다.
+- **첫 번역**에 걸리는 시간을 줄였습니다. 기존 결과를 문구와 용도에 맞춰 찾아 쓰고, 메뉴에서 작업을 나눠 처리합니다. 새 한국어 모델은 처음 한 번 다시 번역합니다. 기존 캐시와 개인 사전은 지우지 마세요.
+
+Steam에서 구독했다면 별도 파일을 설치할 필요가 없습니다. 게임 언어를 **English**, 번역 언어를 **Korean**으로 설정하고 모드를 다시 불러오세요. 다른 본편 한글 패치를 쓰면 하늘의 **본편 한국어 번역**을 끌 수 있습니다. 월드 채팅에 `/haneul`을 입력하면 진행 상황이 표시됩니다.
+
+### English
+
+**The English-to-Korean model now uses game context to distinguish NPC dialogue from item descriptions, including in newly installed mods.** Translation runs on your computer. No extra app or API key is required.
+
+- Combat tooltips better distinguish hitting from taking a hit, being unable to fire at full charge from stopping fire, and reducing a cost by 20% from reducing it to 20%.
+- Dialogue can use the speaker’s tone and preceding text. Menu labels use nearby choices for context. Additional checks protect world seed capitalization and leading zeros, tags, placeholders and line breaks.
+- Corrected Korean descriptions for Terra Blade projectiles in Calamity Overhaul, protection from rear attacks in Split, and the interaction between electric shocks and movement speed in Mod of Redemption.
+- Context-aware lookup and smaller batches in the menu reduce the initial wait. The new Korean model builds its own cache on first use. Keep your existing cache and personal dictionary.
+
+Use the Workshop subscription or the `.tmod` file, one install method per client. Keep the game in **English**, choose **Target language** in Haneul and reload mods. If you use a separate Korean pack for Terraria, turn off **Korean for Terraria**. Type `/haneul` in world chat to check progress.
+
+### 简体中文
+
+**本次更新重点改进英译韩模型。** 即使是新安装的模组，也能结合语境区分 NPC 对话与物品说明。翻译在本机完成，无需额外软件或 API 密钥。
+
+- 改进了战斗说明的韩语翻译，区分命中与受击、满蓄力时无法开火与主动停止开火，以及消耗降低 20% 与降至原来的 20%。
+- 翻译对话时参考说话人的语气和上文，翻译菜单时参考相邻选项。加强对世界种子大小写、开头的零、标签、占位符和换行的保护。
+- 修正了 Calamity Overhaul 中泰拉刃的射弹说明、Split 中背后受袭时的防御效果，以及 Mod of Redemption 中触电与移动速度的关系。
+- 根据文本及其用途复用译文，并在菜单中分批处理，缩短了首次翻译的等待时间。新版韩语模型会单独建立缓存，无需清除原有缓存或个人词典。
+
+已订阅创意工坊的玩家无需另行安装。请将游戏语言设为 **English**，在 Haneul 的 **Target language** 中选择 **Chinese** 后重新加载模组。在世界聊天栏输入 `/haneul` 可查看进度。
+
+### 측정 결과 · Local tests · 本机测试
+
+| 한국어 번역 · Korean translation · 韩语翻译 | 0.7.1 | 0.8.0 |
+| --- | ---: | ---: |
+| 첫 번역 대기 · First translation · 首次翻译 | 18.31 s | 3.56 s |
+| 게임 실행부터 완료까지 · Launch to ready · 启动至完成 | 94.21 s | 76.97 s |
+| 소형 모드 추가 · Adding a small mod · 新增小型模组 | 4.23 s | 2.56 s |
+
+- Windows x64, 60 Hz. 기존 모드 51개에 하늘과 측정용 모드를 더했습니다. 첫 두 행은 번역 캐시 없이 4회씩, 마지막 행은 영문 136개를 추가해 3회씩 잰 중앙값입니다. 첫 행과 마지막 행은 메뉴에서 번역 상태를 처음 확인한 시점부터 반영이 끝날 때까지입니다.
+- Windows x64 at 60 Hz, 51 mods plus Haneul and a test mod. Medians of four runs per version with an empty translation cache, and three runs with 136 new strings. The first and last rows measure time from the first observed translation status in the menu to completion.
+- Windows x64，60 Hz，51 个模组另加 Haneul 和测试模组。前两项为清空翻译缓存后各测试 4 次的中位数，最后一项为新增 136 条英文文本后各测试 3 次的中位数。第一项和最后一项从在菜单中首次检测到翻译状态计时，直至译文显示完毕。
+
+**한계 · Limitations · 局限**
+
+- 추가 학습은 한국어에만 적용됩니다. 나머지 9개 언어의 모델은 그대로입니다. PC와 모드에 따라 속도가 다릅니다. 복잡한 조건은 오역될 수 있고 일부 문구는 서식을 보호하려고 원문으로 남깁니다. 이미지 자막은 일부 모드만 지원합니다. 월드에서 끊기면 **In-world speed → Menu only**를 선택하세요.
+- Only the Korean model was fine-tuned. The nine other language models are unchanged. Timings vary by PC and mod list. Complex conditions may be mistranslated. Some strings stay in English to protect formatting. Image captions cover selected mods only. For stutter in a world, try **In-world speed → Menu only**.
+- 仅微调了韩语模型，其余九种语言的模型保持不变。速度因电脑和模组而异。复杂条件仍可能误译，部分文本为保留格式会显示原文。图片字幕仅支持部分模组。如在世界中出现卡顿，可将 **In-world speed** 设为 **Menu only**。
+
+### 모델과 성능 · Model and performance · 模型与性能
+
+- OPUS-MT의 최종 학습 단계에는 검수 번역과 문형별 변형 예시를 포함한 영어·한국어 44,344쌍을 사용했습니다. 개인 번역 기록은 사용하지 않았습니다. 별도 5,374쌍에서 모델만 실행하는 시간은 64.55초에서 71.06초로 늘었습니다. 게임에서는 중복 제거와 내장 번역 색인으로 모델을 호출하는 횟수를 줄였습니다.
+- The final OPUS-MT training stage used 44,344 English–Korean pairs including reviewed translations and generated variations. No personal translation history was used. Model-only inference on 5,374 held-out pairs took 64.55 s in 0.7.1 and 71.06 s in 0.8.0. Deduplication and an integrated lookup index reduce the number of model calls in game.
+- OPUS-MT 最后阶段使用了 44,344 对英韩文本，包含经校对的译文和按句型生成的变体，未使用个人翻译记录。在独立的 5,374 对文本上，纯模型推理耗时从 64.55 秒增至 71.06 秒。游戏中通过去重和内置索引减少了模型调用次数。
+
+재실행 시험 한 번에서 번역이 끝난 뒤 266~340ms의 지연이 세 번 관측됐습니다. 이후 세 번의 재시험에서는 재현되지 않았고 원인은 확인하지 못했습니다. 보스전과 멀티플레이는 시험하지 않았습니다.
+
+One warm run showed three frame intervals of 266–340 ms after translation finished. They did not recur in three retests. The cause is unknown. Boss fights and multiplayer were not tested.
+
+一次重复启动测试中，翻译完成后出现了三次 266–340 毫秒的帧间隔。随后三次复测未复现，原因尚未确定。未测试首领战和多人模式。
+
+---
 
 ## 0.7.1
 
-[한국어](#한국어) · [English](#english) · [简体中文](#简体中文)
+[한국어](#한국어-1) · [English](#english-1) · [简体中文](#简体中文-1)
 
 ### 한국어
 
@@ -58,7 +127,7 @@ We reviewed 14,022 entries from Terraria and 21 mods. Of these, 2,363 that still
 
 ## 0.7.0
 
-[한국어](#한국어-1) · [English](#english-1) · [简体中文](#简体中文-1)
+[한국어](#한국어-2) · [English](#english-2) · [简体中文](#简体中文-2)
 
 ### 한국어
 

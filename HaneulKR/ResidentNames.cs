@@ -36,7 +36,7 @@ public sealed class ResidentNames : ModSystem {
         if(string.IsNullOrEmpty(raw) || raw.Length>80 || !char.IsAsciiLetter(raw[0])
             || !tables.TryGetValue(type,out var map) || Language.ActiveCulture.Name!="en-US")return raw;
         if(memo.TryGetValue((type,raw),out var value))return value;
-        if(!map.TryGetValue(Hangul.Id("@Given",raw),out value))return raw;
+        if(!map.TryGetValue(SourceRules.Id("@Given",raw),out value))return raw;
         memo[(type,raw)]=value;
         return value;
     }
@@ -210,6 +210,11 @@ public sealed class ResidentNames : ModSystem {
             "Split.NPCs.Monsters.Bosses.ParaffinStalker",
             "Split.Content.NPCs.Town.Genoshi.Collector");
         WireChat("Redemption","0.8.0.5010","f53b2ac1-a549-4152-b67b-f8be0fe8c09c","RedemptionKR",
+            "Redemption.NPCs.Friendly.TownNPCs.Daerel",
+            "Redemption.NPCs.Friendly.TownNPCs.TBot",
+            "Redemption.NPCs.Friendly.TownNPCs.Zephos",
+            "Redemption.NPCs.Friendly.Ragnos.Ragnos");
+        WireChat("Redemption","0.8.0.5020","316e2469-cbf2-4b69-8e3e-79e25e026d4e","RedemptionKR",
             "Redemption.NPCs.Friendly.TownNPCs.Daerel",
             "Redemption.NPCs.Friendly.TownNPCs.TBot",
             "Redemption.NPCs.Friendly.TownNPCs.Zephos",

@@ -32,6 +32,9 @@ internal static class NpcText {
         ("Mods.CalamityOverhaul.NPCModifys.ModifyCrabulon.StatusMountText","[MOUNT]","[탑승]")=>true,
         ("Mods.CalamityOverhaul.NPCModifys.ModifyCrabulon.StatusFollowText","[FOLLOW]","[따라오는 중]")=>true,
         ("Mods.CalamityOverhaul.UI.SHPCSoulSelectUI.StatusActive","[ACTIVE]","[활성]")=>true,
+        ("Mods.CalamityEntropy.LOCKED"," [LOCKED]:"," [잠김]:")=>true,
+        ("Mods.CalamityEntropy.LegendaryAbility.General.Locked","[LOCKED]:","[잠김]:")=>true,
+        ("Mods.Split.Items.HolographicBoardItem.Offline","[OFFLINE]","[오프라인]")=>true,
         ("Mods.CalamityOverhaul.UI.HackTime.LowRam","! LOW RAM !","! RAM 부족 !")=>true,
         _=>false
     };
@@ -180,6 +183,8 @@ internal static class NpcText {
             string verb=m.Groups["task"].Value.ToLowerInvariant(),num=m.Groups["num"].Value;
             bool enemy=verb is "defeat" or "slay" or "kill";
             string word=m.Groups["what"].Value;
+            // Time is not an inventory item even when another mod has an item called Day.
+            if(verb=="give me" && Patterns.IsMatch(word,@"^(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)$",Opt|RegexOptions.IgnoreCase))return null;
             string name=enemy?Noun(terms,word,true):word.ToLowerInvariant() switch{
                 "coin" or "coins"=>"동전","potion" or "potions"=>"포션","arrow" or "arrows"=>"화살",
                 _=>Noun(terms,word,false)};
@@ -247,7 +252,7 @@ internal static class NpcText {
         if(fishing!=null)return fishing;
         if(!Dialogue(key))return null;
         if(key.Contains(".TownNPCMood.",StringComparison.Ordinal)){
-            var mood=catalog.Match(Hangul.Id("@NpcMood",raw));
+            var mood=catalog.Match(SourceRules.Id("@NpcMood",raw));
             if(mood!=null)return mood;
         }
         // Keep a literal backslash-n distinct from a real line break.
@@ -255,6 +260,7 @@ internal static class NpcText {
         var lines=raw.Split(join,StringSplitOptions.None);
         if(lines.Length>28)return null;
         bool changed=false;
+        int role=KoreanRole.Classify(key,raw);
         for(int i=0;i<lines.Length;i++){
             string line=lines[i],text=line.Trim();
             if(text.Length==0||text=="..."||line.StartsWith("! ",StringComparison.Ordinal))continue;
@@ -265,7 +271,10 @@ internal static class NpcText {
             var color=Color.Match(text);
             if(color.Success){pos+=color.Groups["open"].Length;text=color.Groups["text"].Value;}
             if(text.Length==0||text.Length>180)return null;
-            var target=catalog.Match(Hangul.Id("@NpcText",text))??TaskLine(new Vocabulary(catalog,items,context,owner),text);
+            // Source-key-specific translations have already won. Prefer a
+            // speaker's own register over the shared fallback text here.
+            var target=Conversation.Translate(text,role,context,owner)??
+                catalog.Match(SourceRules.Id("@NpcText",text))??TaskLine(new Vocabulary(catalog,items,context,owner),text);
             if(target==null)return null;
             lines[i]=line[..pos]+target+line[(pos+text.Length)..];
             changed=true;

@@ -2,7 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 namespace HaneulKR;
 internal static class WeaponText {
-    static readonly RegexOptions O=Patterns.Compile|RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
+    static readonly RegexOptions O=RegexOptions.None|RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
     static readonly Regex Pierce=new(@"^(?:(?:a |an |the |this |its |your )?(?<obj>main bolt|arrow|bolt|bullet|laser|beam|shot|projectile|spear|javelin|attack|weapon|blade|lightning bolt|fireball|ray|magic missile)s? )?(?:can )?pierces? (?:through )?(?<up>up to |at most |at least )?(?<n>[0-9]+|\{[a-zA-Z0-9_]+(?::[a-zA-Z0-9.]+)?\}) (?:different |additional )?(?:enem(?:y|ies)|targets?)(?<extra> per shot| at once| before disappearing| before exploding)?$",O);
     static readonly Regex Charging=new(@"^(?:(?:the |this |your )?(?<obj>bow|weapon|gun|launcher|cannon|staff|wand|sword|rifle|crossbow|blaster|attack|ray|beam|spell|laser) )?charges? (?:as (?:it|you) fires?|while firing|as you shoot|while shooting)(?:,? (?:(?:and |but )?(?:becomes? |becoming )?(?:unable to|cannot|can't|can no longer) (?:fire|shoot) (?:at full charge|when fully charged|once fully charged)))?$",O);
     static readonly Regex Unable=new(@"^(?:(?:you|it|the weapon|this weapon|the bow|this bow) )?(?:is |are |becomes? )?(?:unable to|cannot|can't|can no longer) (?<v>fire|shoot|attack|move|charge|dash|jump|be fired|be used|use items|change weapons|switch weapons|release the attack) (?<when>at full charge|once fully charged|when fully charged|until fully charged|while charging|before fully charged|while firing|unless fully charged|while fully charged)$",O);

@@ -13,6 +13,7 @@ internal sealed class KoreanRules
     readonly KoreanCatalog catalog;
     readonly ItemLanguage items;
     readonly HashSet<string> unsupported;
+    internal ItemReferences References {get;init;}
     internal TooltipContext Glossary {get;}=new();
     internal KoreanRules(ITranslationCheck check,KoreanCatalog catalog,ItemLanguage items,
         HashSet<string> unsupported,IEnumerable<Entry> entries,Dictionary<string,string> preferences,CancellationToken token)
@@ -24,7 +25,7 @@ internal sealed class KoreanRules
             Glossary.Add(entry.Key,entry.Text,k=>{
                 var hash=Id(k,entry.Text);
                 return catalog.Match(hash)??Corrections.Map.GetValueOrDefault(hash)??
-                    Revisions.Map.GetValueOrDefault(hash)??preferences.GetValueOrDefault(hash);
+                    Revisions.Map.GetValueOrDefault(hash)??preferences.GetValueOrDefault(hash)??CommunityReview.Find(hash);
             });
         }
     }
@@ -54,6 +55,11 @@ internal sealed class KoreanRules
     internal Decision Terminology(Entry entry,string id,string owner)
     {
         var k=entry.Key;var v=entry.Text;
+        if(References?.Plan(k)?.Direct!=null)return new(Resolution.BindItem);
+        if(References?.Plan(k)?.Document(v) is string effect && check.Accept(v,effect))
+            return new(Resolution.Pattern,effect);
+        if((CommunityReview.Find(id)??CommunityTerms.Label(k,v)) is string labelText && check.Accept(v,labelText))
+            return new(Resolution.Pattern,labelText);
         if(ProceduralTerms.IsVocabulary(k)){
             var word=ProceduralTerms.Translate(k,v);
             return word!=null && check.Accept(v,word)?new(Resolution.Pattern,word):new(Resolution.Keep);
@@ -96,6 +102,7 @@ internal sealed class KoreanRules
         var alternate=isName && !KoreanCatalog.ItemKey(k)?GameTerms.Translate("Mods."+owner+".Items.Item.DisplayName",v):null;
         var term=alternate ?? SettingsTerms.Translate(k,v) ?? InterfaceTerms.Translate(k,v) ??
             GameTerms.Translate(k,v) ?? ContextKorean.Label(k,v) ?? Phrasebook.Whole(k,v);
+        if(isName && (string.IsNullOrWhiteSpace(term)||Latin.IsMatch(term)))term=items.MaterialTitle(v)??term;
         if(check.Accept(v,term))return new(Resolution.Reviewed,term);
         if(ShortLabels.Render(k,v) is string shortLabel && check.Accept(v,shortLabel))
             return new(Resolution.Pattern,shortLabel);
@@ -112,6 +119,7 @@ internal sealed class KoreanRules
             string improved=items.Tooltip(raw,value);
             if(improved!=null && improved!=value && check.Accept(raw,improved)){value=improved;repaired=true;}
         }
+        if(References?.Plan(key)?.Binds==true)return value;
         string named=Glossary.Resolve(key,raw,value);
         return named!=value && check.Accept(raw,named)?named:value;
     }

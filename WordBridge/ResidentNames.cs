@@ -207,6 +207,11 @@ public sealed class ResidentNames : ModSystem {
             "Fargowiltas.Content.NPCs.MutantNPC.Mutant",
             "Fargowiltas.Content.NPCs.DevianttNPC.Deviantt",
             "Fargowiltas.Common.WoTGModCompatability");
+        WireChat("Fargowiltas","3.4.0.2","223ad958-db7a-4fda-a38c-36ffb166476e","FargowiltasKR",
+            "Fargowiltas.Content.NPCs.LumberJack",
+            "Fargowiltas.Content.NPCs.MutantNPC.Mutant",
+            "Fargowiltas.Content.NPCs.DevianttNPC.Deviantt",
+            "Fargowiltas.Common.WoTGModCompatability");
         WireChat("Split","1.0.12","1fd213af-a26e-4ee9-b30a-7abe25e4a0d7","",
             "Split.NPCs.Monsters.Bosses.ParaffinStalker",
             "Split.Content.NPCs.Town.Genoshi.Collector");
@@ -216,6 +221,11 @@ public sealed class ResidentNames : ModSystem {
             "Redemption.NPCs.Friendly.TownNPCs.Zephos",
             "Redemption.NPCs.Friendly.Ragnos.Ragnos");
         WireChat("Redemption","0.8.0.5020","316e2469-cbf2-4b69-8e3e-79e25e026d4e","RedemptionKR",
+            "Redemption.NPCs.Friendly.TownNPCs.Daerel",
+            "Redemption.NPCs.Friendly.TownNPCs.TBot",
+            "Redemption.NPCs.Friendly.TownNPCs.Zephos",
+            "Redemption.NPCs.Friendly.Ragnos.Ragnos");
+        WireChat("Redemption","0.8.0.5030","19f4dff0-d6f3-43df-ac8a-2345ef6f1c52","RedemptionKR",
             "Redemption.NPCs.Friendly.TownNPCs.Daerel",
             "Redemption.NPCs.Friendly.TownNPCs.TBot",
             "Redemption.NPCs.Friendly.TownNPCs.Zephos",

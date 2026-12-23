@@ -20,7 +20,8 @@ internal sealed class KoreanCatalog {
             catch{return false;}
         }
         if(!Same("Redemption","0.8.0.5010",new Guid("f53b2ac1-a549-4152-b67b-f8be0fe8c09c")) &&
-           !Same("Redemption","0.8.0.5020",new Guid("316e2469-cbf2-4b69-8e3e-79e25e026d4e"))){
+           !Same("Redemption","0.8.0.5020",new Guid("316e2469-cbf2-4b69-8e3e-79e25e026d4e")) &&
+           !Same("Redemption","0.8.0.5030",new Guid("19f4dff0-d6f3-43df-ac8a-2345ef6f1c52"))){
             blocked.Add("Mods.Redemption.Items.BoundlessAstrolabe.Tooltip");
             blocked.Add("Mods.Redemption.Items.BoundlessAstrolabe.SpiritLevel5");
             blocked.Add("Mods.Redemption.Items.HauntedSkull.SpiritLevel4");
@@ -30,7 +31,8 @@ internal sealed class KoreanCatalog {
         }
         // This release checks the local player's Midas flag in OnHurt and
         // calls Player.DropCoins. "On hit" is otherwise ambiguous here.
-        if(!Same("FargowiltasSouls","2.0.0.5",new Guid("060d5ccf-8791-4a07-92d3-4294d3a036d3")))
+        if(!Same("FargowiltasSouls","2.0.0.5",new Guid("060d5ccf-8791-4a07-92d3-4294d3a036d3")) &&
+           !Same("FargowiltasSouls","2.0.0.6",new Guid("d2228293-17c7-4182-b80c-dc47836f9fff")))
             blocked.Add("Mods.FargowiltasSouls.Buffs.MidasBuff.Description");
         return blocked;
     }

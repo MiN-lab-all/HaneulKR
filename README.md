@@ -5,24 +5,28 @@
 
 <p align="center">
   <b><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900">Steam 창작마당 · Workshop · 创意工坊</a></b> &nbsp;·&nbsp;
-  <b><a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge.tmod">WordBridge.tmod ↓</a></b> &nbsp;·&nbsp;
-  <a href="https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.2">v0.8.2</a> &nbsp;·&nbsp;
-  <a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge-0.8.2-source.zip">Full source + models</a>
+  <b><a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge.tmod">WordBridge.tmod ↓</a></b> &nbsp;·&nbsp;
+  <a href="https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.4">v0.8.4</a> &nbsp;·&nbsp;
+  <a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge-0.8.4-source.zip">Full source + models</a>
 </p>
 
 <p align="center"><a href="#한국어">한국어</a> · <a href="#english">English</a> · <a href="#简体中文">简体中文</a> · <a href="#build">Build</a></p>
 
-<p align="center"><a href="CHANGELOG.md">0.8.2 변경사항 · Release notes · 更新日志</a> · <a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/SHA256SUMS.txt">SHA-256</a></p>
+<p align="center"><a href="CHANGELOG.md">0.8.4 변경사항 · Release notes · 更新日志</a> · <a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/SHA256SUMS.txt">SHA-256</a></p>
 
 ## 한국어
 
-**이전 버전에서 옮기기**
+**0.8.4의 한국어 번역**
 
-기존 창작마당 구독만으로는 말다리로 전환되지 않습니다. [새 항목을 구독하거나](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) 설치 파일을 받은 뒤 기존 번역 모드를 끄고 말다리만 켜세요. 두 버전을 함께 켜면 말다리가 대기합니다. 새 파일이 없는 경우에만 이전 설정과 개인 사전, 호환되는 캐시를 복사합니다. 기존 파일은 보존합니다.
+울프럼 세트 효과와 나팔총 설명에 소지품과 같은 **울프럼 금속 고철**이 표시됩니다. 모드를 추가하고 다시 불러오면 새 아이템 이름도 대조합니다. 모드 설정의 **한글 글꼴**에서 게임 내장 또는 맑은 고딕을 고르고 저장하세요. Windows에 맑은 고딕이 없으면 게임 내장 글꼴이 유지됩니다.
+
+**업데이트**
+
+말다리 0.8.2 구독자는 다시 구독할 필요가 없습니다. 직접 설치했다면 게임을 종료하고 기존 파일을 새 버전으로 교체하세요. 개인 사전과 캐시는 그대로 두세요. 이름이 바뀌기 전의 번역 모드를 사용했다면 해당 모드를 먼저 끄세요. 말다리는 이전 설치에 있던 설정과 개인 사전, 호환되는 캐시 중 빠진 파일만 복사합니다.
 
 말다리는 테라리아 모드의 영문 아이템 이름, 툴팁, 대사와 설정을 내 컴퓨터에서 번역합니다. **설치 파일 하나에 번역 모델이 들어 있습니다.** 별도 프로그램이나 API 키, 번역 비용이 필요 없습니다.
 
-1. [Steam 창작마당에서 말다리를 구독](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900)하거나 [WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge.tmod)를 받으세요. 약 609 MB입니다. 한 가지 방법으로만 설치하세요. 구독했다면 3단계로 넘어가세요.
+1. [Steam 창작마당에서 말다리를 구독](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900)하거나 [WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge.tmod)를 받으세요. 약 609 MB입니다. 한 가지 방법으로만 설치하세요. 구독했다면 3단계로 넘어가세요.
 2. tModLoader에서 **Workshop → Manage Mods → Open Mods Folder**를 열고 받은 파일을 넣으세요.
 3. 게임 언어를 **English**로 설정하고 **말다리**를 켠 뒤 모드를 다시 불러오세요. 기본 번역 언어는 한국어입니다.
 4. 다른 언어를 쓰려면 **Mod Configuration → 말다리 → Target language**에서 선택하고 모드를 다시 불러오세요.
@@ -45,13 +49,17 @@
 
 ## English
 
+**Korean translation in 0.8.4**
+
+Korean tooltips and set bonuses now use the names shown in your inventory. WordBridge checks item references on every reload, including new mods. Choose the built-in Korean font or Malgun Gothic in Mod Configuration and save. The built-in font remains in use if Malgun Gothic is unavailable on Windows.
+
 **Upgrading**
 
-Your old Workshop subscription does not switch automatically. [Subscribe to the new item](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) or install the file manually. Disable the previous translator before enabling WordBridge. WordBridge stays idle if both are active. It copies missing settings, personal dictionaries and compatible caches from the previous installation. Your existing files are preserved.
+Keep your WordBridge 0.8.2 Workshop subscription. For a manual update, close the game before replacing the file. Keep your personal dictionaries and cache. If you used the translator under its former name, disable it first. WordBridge copies only missing settings, personal dictionaries and compatible caches from the previous installation.
 
 WordBridge translates English item names, tooltips, dialogue and settings from your mods on your computer. One client-side download includes the models. No extra software, API key or translation fees are required.
 
-1. [Subscribe on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) or download [WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge.tmod) (about 609 MB). Choose one method. Workshop subscribers can skip to step 3.
+1. [Subscribe on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) or download [WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge.tmod) (about 609 MB). Choose one method. Workshop subscribers can skip to step 3.
 2. In tModLoader, go to **Workshop → Manage Mods → Open Mods Folder** and place the file there.
 3. Set the game language to **English**, enable WordBridge and reload mods. The default target is Korean.
 4. For another language, change **Mod Configuration → WordBridge → Target language** and reload mods.
@@ -66,13 +74,17 @@ WordBridge translates registered English mod text. Korean also covers parts of T
 
 ## 简体中文
 
-**从旧版升级**
+**0.8.4 韩语翻译更新**
 
-旧版订阅不会自动更新为 WordBridge。请[订阅新项目](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900)或手动安装新版。请先停用旧版翻译模组，再启用 WordBridge。两者同时启用时，WordBridge 将暂停翻译。仅在新文件不存在时，才会从旧版复制设置、个人词典和兼容的缓存。原文件会保留。
+韩语模式下，套装效果和物品说明中的名称与背包中的物品名称保持一致。每次重新加载时也会核对新增模组中的物品。韩文字体可在模组设置中选择内置字体或 Malgun Gothic，保存后生效。Windows 未安装该字体时使用内置字体。
+
+**更新方法**
+
+已订阅 WordBridge 0.8.2 的玩家无需重新订阅。手动安装时，请先退出游戏再替换文件。保留现有个人词典和缓存即可。若仍使用更名前的翻译模组，请先停用该模组。WordBridge 只导入缺失的设置、个人词典和兼容缓存，不覆盖已有文件。
 
 WordBridge 在本机翻译模组中的英文物品名称、提示、对话和设置。客户端只需安装一个文件，内含翻译模型，无需额外软件或 API 密钥，也不收取翻译费用。
 
-1. [在 Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900)或直接下载 [WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge.tmod)（约 609 MB）。两种方式任选其一。已订阅的玩家请直接跳到第 3 步。
+1. [在 Steam 创意工坊订阅](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900)或直接下载 [WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge.tmod)（约 609 MB）。两种方式任选其一。已订阅的玩家请直接跳到第 3 步。
 2. 在 tModLoader 中打开 **Workshop → Manage Mods → Open Mods Folder**，将文件放入该文件夹。
 3. 将游戏语言设为 **English**，启用 WordBridge 并重新加载模组。
 4. 默认目标语言为韩语。请在 **Mod Configuration → WordBridge → Target language** 中选择 **简体中文 (Chinese)**，然后重新加载模组。
@@ -94,13 +106,13 @@ English → 한국어 · 日本語 · 简体中文 · Español · Français · D
 **빌드하려면 모델 포함 ZIP을 받으세요.** GitHub에서 자동 생성한 소스 압축 파일과 Git 저장소에는 모델 파일이 없습니다.
 **自行构建请下载含模型的完整源码包。** Git 仓库和 GitHub 自动生成的源码压缩包不含模型文件。
 
-1. Download the [full v0.8.2 source archive with models](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/WordBridge-0.8.2-source.zip). The Git checkout and GitHub's automatic source archives omit the model data.
+1. Download the [full v0.8.4 source archive with models](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge-0.8.4-source.zip). The Git checkout and GitHub's automatic source archives omit the model data.
 2. Extract the included `WordBridge` folder into tModLoader's `ModSources` folder. Check for `ModSources/WordBridge/build.txt` and `ModSources/WordBridge/Models/`. If working from a clone, copy the matching `Models/` directory into the [WordBridge](WordBridge) source folder first.
 3. With a working tModLoader development setup, open **Workshop → Develop Mods** and use **Build + Reload**.
 
 Tested on Windows x64 with tModLoader 2026.10.3.1 and Terraria 1.4.4.9. Client only.
 
-[Release checksums](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.2/SHA256SUMS.txt) · [Model file checksums](docs/model-sha256.txt)
+[Release checksums](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/SHA256SUMS.txt) · [Model file checksums](docs/model-sha256.txt)
 
 ### Model credits
 

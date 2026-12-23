@@ -74,6 +74,6 @@ internal static class PanelVocabulary
         "entries"=>"항목","notes"=>"메모","messages"=>"메시지","signs"=>"표지판","pages"=>"페이지",
         "markers"=>"표식","pins"=>"핀","waypoints"=>"경유지","events"=>"이벤트","logs"=>"기록",
         "channels"=>"채널","files"=>"파일","saves"=>"저장 파일","presets"=>"프리셋","teams"=>"팀",
-        "banners"=>"깃발","bosses"=>"보스","minions"=>"소환수","town npcs"=>"마을 NPC",
+        "banners"=>"배너","bosses"=>"보스","minions"=>"소환수","town npcs"=>"마을 NPC",
         "fish"=>"물고기","plants"=>"식물","crops"=>"작물","seeds"=>"씨앗","trees"=>"나무",_=>null};
 }

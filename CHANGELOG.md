@@ -1,6 +1,51 @@
 # 말다리 | WordBridge | 模组翻译 · 변경사항 · Changelog · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) · [v0.8.2](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.2) · [v0.8.1 → v0.8.2](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.1...v0.8.2)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) · [v0.8.4](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.4) · [v0.8.2 → v0.8.4](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.2...v0.8.4)
+
+## 0.8.4
+
+[WordBridge.tmod](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge.tmod) · [모델 포함 소스 · Source with models · 完整源码和模型](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge-0.8.4-source.zip) · [SHA-256](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/SHA256SUMS.txt)
+
+### 한국어
+
+**울프럼 방어구를 소환할 때 쓰는 재료가 이제 소지품과 세트 효과에서 똑같이 ‘울프럼 금속 고철’로 표시됩니다.**
+
+- 모드를 불러올 때마다 세트 효과와 툴팁의 재료명을 실제 아이템 이름과 대조합니다. 새로 설치한 모드에도 적용됩니다.
+- 영문 이름이 같으면 아이콘의 ID와 모드 정보를 확인합니다. 대상을 특정하기 어려운 경우 기존 번역을 유지합니다. 복수 재료의 수량, 조사, 색상 태그와 Shift로 펼치는 설명을 다듬었습니다.
+- ‘파르고’와 ‘배너 상자’ 등 한국어 표기를 통일했습니다. 모드 설정의 **한글 글꼴**에서 게임 내장 또는 맑은 고딕을 선택할 수 있습니다. Windows에 맑은 고딕이 없으면 내장 글꼴을 사용합니다.
+
+말다리 0.8.2 구독자는 그대로 업데이트하세요. 직접 설치했다면 게임을 종료한 뒤 `WordBridge.tmod`만 교체하세요. 기존 설정과 개인 사전, 캐시는 유지해도 됩니다. 게임 언어는 English로 두고 월드 채팅에서 `/wordbridge`로 진행 상황을 확인하세요.
+
+### English
+
+**Korean set bonuses and tooltips now use the item names shown in your inventory.** The Wulfrum armor tooltip now names the same Wulfrum Metal Scrap you actually consume.
+
+- WordBridge checks item references each time mods load, including newly installed mods. It uses item icons and mod IDs to distinguish identical names and keeps the existing translation when a match is unclear.
+- Improved material counts, color tags, expanded Shift tooltips and Korean terminology. Choose the built-in Korean font or Malgun Gothic in Mod Configuration. The built-in font is used if the Windows font is unavailable.
+
+Keep your WordBridge 0.8.2 subscription, settings, dictionaries and cache. For a manual update, close the game and replace `WordBridge.tmod`. Keep the game language set to English. Type `/wordbridge` in world chat to check progress.
+
+### 简体中文
+
+**韩语模式下，套装效果和物品说明中的材料名称现在与背包中的名称一致。** 例如，Wulfrum 套装效果中提到的 Wulfrum Metal Scrap 与实际消耗的物品使用相同的韩语名称。
+
+- 每次加载模组时都会核对物品名称，新安装的模组也适用。遇到同名物品时，会根据图标所对应的物品 ID 和模组信息加以区分。无法确定时保留原译文。
+- 改进了多种材料的数量表达、颜色标签和按住 Shift 展开的说明，统一了部分韩语术语。韩文字体可选择内置字体或 Windows 已安装的 Malgun Gothic。系统没有该字体时会使用内置字体。
+
+已订阅 WordBridge 0.8.2 的玩家无需重新订阅。手动安装时，请先退出游戏再替换 `WordBridge.tmod`。保留现有设置、个人词典和缓存即可。游戏语言请设为 English，在世界聊天栏输入 `/wordbridge` 查看进度。
+
+### 검증 · Local checks · 本机测试
+
+| 한국어 비교 항목 · Korean text · 韩语文本 | 0.8.3 | 0.8.4 |
+| --- | ---: | ---: |
+| 같은 장비의 화면 표본 · Matched equipment screens · 同一装备的画面样本 | 14/42 | 42/42 |
+| 새 시험 모드의 참조 문구 · Item references in a new test mod · 新测试模组中的物品引用 | 7/20 | 20/20 |
+
+- 0.8.3은 로컬 비교용입니다. 본편과 모드 19개의 문구 172개에서 이름을 잘못 인용한 204곳을 바로잡았습니다. 같은 세트의 부위별 확인이 포함된 표본입니다. 최종 문법 수정 후 게임에서 추출한 두 구성의 문구 77,222개와 77,263개를 각각 다시 처리해 게임 시험판과 모두 같음을 확인했습니다.
+- The comparison uses a local 0.8.3 build. We corrected 204 item references in 172 strings across Terraria and 19 mods. The sample includes individual pieces of the same set. After the final grammar adjustments, offline replays of 77,222 and 77,263 entries reproduced both in-game test runs exactly.
+- 对照组为本地测试版 0.8.3。本次修正了原版和 19 个模组中 172 条文本的 204 处物品名称引用。样本包括同一套装的不同部件。最后调整语序后，分别重新处理两组游戏数据中的 77,222 条和 77,263 条文本，结果均与游戏测试版一致。
+
+Windows x64 · tModLoader 2026.10.3.1 · Terraria 1.4.4.9 · Client only. No model weights changed. Custom UI, image text and ambiguous aliases may still be untranslated or inconsistent.
 
 ## 0.8.2
 

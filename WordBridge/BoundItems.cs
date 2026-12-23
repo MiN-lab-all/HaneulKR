@@ -79,7 +79,7 @@ public sealed partial class Hangul {
             string term=UniqueLabel(c.Sources);
             if(term==null||c.Target.BoundArgs is not {Length:1} args||args[0] is not string input||input!=c.Name)continue;
             string format=c.Template.Value;
-            if(c.Banner?format!="{0} 깃발":format!="{0} 탐지기")continue;
+            if(c.Banner?format!=CommunityTerms.BannerFormat:format!="{0} 탐지기")continue;
             string shown=format.Replace("{0}",input);
             string value=format.Replace("{0}",term);
             if(c.Target.Value!=shown&&c.Target.Value!=value)continue;

@@ -3,8 +3,8 @@
 [url=https://github.com/MiN-lab-all/WordBridge]GitHub · 소스 코드와 설치법 / Source & setup / 源码与安装指南[/url]
 
 [h2]한국어 | 모드 자동 번역[/h2]
-[b]말다리 0.8.2[/b]는 내 컴퓨터에서 작동하는 테라리아 모드 번역기입니다. 기존 버전에서 옮기려면 이 항목을 구독하고 기존 번역 모드를 끈 뒤 말다리만 켜세요. 두 버전을 함께 켜면 중복 번역을 막기 위해 말다리가 대기합니다. 새 설정과 사전이 없는 경우 이전 설정과 개인 사전, 호환되는 캐시를 복사합니다. 기존 파일은 보존합니다.
-영어로 표시되는 모드 아이템, 툴팁, 대사와 설정을 게임 안에서 번역합니다. 새 모드를 추가하면 다음에 모드를 불러올 때 새 문구와 바뀐 문구를 찾습니다. 별도 번역 프로그램, 유료 서비스, API 키가 필요 없습니다.
+[b]말다리 0.8.4[/b]는 내 컴퓨터에서 작동하는 테라리아 모드 번역기입니다. 이전 번역 모드와 동시에 켜면 말다리가 대기합니다. 이전 모드를 끄면 누락된 설정과 개인 사전, 호환 캐시를 복사합니다.
+영문 아이템, 툴팁, 대사와 설정을 번역합니다. 새 모드를 추가하면 다음에 모드를 불러올 때 새 문구와 바뀐 문구를 찾습니다. 별도 번역 프로그램, 유료 서비스, API 키가 필요 없습니다.
 
 [b]시작하기[/b]
 [list]
@@ -12,6 +12,7 @@
 [*]말다리를 활성화하고 모드를 다시 불러오세요. 기본 번역 언어는 한국어입니다. 다른 언어를 쓰려면 Mod Configuration에서 Target language를 바꾸고 다시 불러오세요.
 [*]처음에는 메뉴에 머물면 더 빠릅니다. 월드에서는 채팅에 /wordbridge를 입력해 진행 상황을 확인하세요. 번역 결과는 이 컴퓨터에 저장됩니다. 0.7.1 이하에서 업데이트하면 한국어 문구를 한 번 다시 번역합니다. 캐시와 개인 사전은 지우지 마세요.
 [/list]
+설정의 ‘한글 글꼴’에서 게임 내장과 맑은 고딕을 선택하고 저장하세요. 맑은 고딕은 Windows에 설치된 경우에만 적용됩니다.
 멀티플레이에서는 번역을 원하는 사람만 설치하면 됩니다. 플레이어 채팅은 번역하지 않습니다.
 [b]한국어 번역[/b]
 적중과 피격, 완전 충전과 발사 중단, 중첩과 재사용 대기시간을 구분하는 규칙과 교정 사전을 사용합니다. 영어→한국어 모델은 게임 문장으로 추가 학습했습니다. 같은 문구도 아이템 설명인지 NPC 대사인지에 따라 다르게 처리합니다. 숫자, 변수, 특수 태그와 줄바꿈을 검사합니다. 이미 한국어인 문구는 보존하며 안전하게 처리하기 어려운 문구는 원문으로 남길 수 있습니다. 다른 번역 모드와 겹치면 한쪽만 켜고 비교해 보세요.
@@ -21,26 +22,28 @@
 약 609 MB, Windows x64 클라이언트에서 시험했습니다. 첫 번역에는 CPU와 추가 메모리가 필요합니다. 월드에서 끊김이 있으면 In-world speed를 Menu only로 설정하세요. 고유명사, 농담, 복잡한 전투 조건은 오역되거나 영문이 남을 수 있습니다.
 
 [h2]English | Translate your mods offline[/h2]
-[b]WordBridge 0.8.2[/b] has a new internal ID. Subscribe to this item and disable the previous translator before enabling WordBridge. If both versions are enabled, WordBridge stays idle. It imports missing settings, personal dictionaries and compatible caches without overwriting existing files.
-The mod translates English text from your mods on your computer. Subscribe once for the language models, glossary and Korean corrections. No additional app, translation account, API key or per-use fee. Client-side only. It uses a locally fine-tuned English-to-Korean model with context for dialogue, tooltips and interface text.
+[b]WordBridge 0.8.4[/b] has a new internal ID. Subscribe to this item and disable the previous translator before enabling WordBridge. If both versions are enabled, WordBridge stays idle. It imports missing settings, personal dictionaries and compatible caches without overwriting existing files.
+Translate your mods locally. One subscription includes the models and glossary. No other app, API key or usage fees. A fine-tuned English-to-Korean model uses context from dialogue, tooltips and UI.
 [list]
 [*]Set the game language to English, enable WordBridge and reload mods.
 [*]Korean is the default target. Change the target in Mod Configuration and reload for Japanese, Simplified Chinese, Spanish, French, German, Italian, Portuguese, Russian or Polish.
 [*]Stay in the menu for faster initial translation. Type /wordbridge in world chat to check progress. New and changed strings are processed on reload. Korean translations refresh once when upgrading from 0.7.1 or earlier. Keep your existing cache and dictionary.
 [/list]
+For Korean text, choose Built-in or Malgun Gothic (installed on Windows) and save.
 Only players who want translation need WordBridge. The server and other players can run without it. Player chat is not translated.
 WordBridge covers localization entries such as items, tooltips, dialogue and settings. With Korean selected, the main menu, Terraria item names and tooltips, prefixes, buffs, NPC names and dialogue, fishing quests, happiness and the Bestiary are also translated. Some custom text may remain in English. If you use a separate Korean pack for Terraria, turn off “Korean for Terraria” in this mod’s settings. Only selected mod versions support extra UI text and image captions in Korean or Japanese. Hold Left Alt to hide captions. No general OCR.
 
 Tested on Windows x64. About 609 MB. Initial translation uses CPU and RAM. Choose Menu only if you notice stutter. Machine translation can miss names, jokes or conditions. Some strings remain unchanged to preserve formatting. If you report an issue, please include the mod name, version, target language and the affected text. Please leave out personal information.
 
 [h2]简体中文 | 本地模组翻译[/h2]
-[b]WordBridge 0.8.2[/b] 使用新的内部名称。请订阅此项目，停用旧版翻译模组后再启用 WordBridge。两者同时启用时，WordBridge 将暂停翻译。模组会导入缺少的设置、个人词典和兼容的缓存，不会覆盖已有文件。
+[b]WordBridge 0.8.4[/b] 使用新的内部名称。请订阅此项目，停用旧版翻译模组后再启用 WordBridge。两者同时启用时，WordBridge 将暂停翻译。模组会导入缺少的设置、个人词典和兼容的缓存，不会覆盖已有文件。
 只需订阅这一个模组。翻译模型和词典已内置，无需额外软件、API 密钥或付费翻译服务。仅在客户端运行。使用针对游戏文本微调的英韩翻译模型，可区分角色对话、物品说明和界面文本。简体中文等其他九种语言的模型保持不变。
 [list]
 [*]请把游戏语言设为 English，启用 WordBridge 并重新加载模组。
 [*]默认目标语言为韩语。请在 Mod Configuration 中将目标语言改为 Chinese（简体中文），再重新加载模组。
 [*]首次翻译时停留在主菜单会更快。进入世界后，输入 /wordbridge 查看进度。重新加载时会检测新增或修改过的文本，结果保存在本机。
 [/list]
+韩文可选内置字体或 Windows 已安装的 Malgun Gothic，保存后生效。
 多人游戏时，只有需要翻译的玩家才需安装本模组。服务器和其他玩家均无需安装。玩家聊天内容不会被翻译。
 主要翻译模组注册的英文物品名、说明、对话和设置。使用韩语时还可翻译原版主菜单、物品、前缀、增益、NPC 名称与对话、钓鱼任务、幸福度和生物图鉴。部分自绘模组文本可能仍为英文。若使用其他原版韩语语言包，可关闭本模组中的“Korean for Terraria”选项。部分模组的硬编码界面和图片字幕仅支持韩语与日语。按住左 Alt 可隐藏字幕。没有全屏文字识别功能。
 在 Windows x64 上测试，约 609 MB。首次翻译会占用处理器和内存。如有卡顿，请选择 Menu only。机器翻译可能出错，部分原文会保留。

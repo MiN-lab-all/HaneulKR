@@ -22,6 +22,7 @@ public sealed class WordBridgeMod : Mod
 }
 public enum PlaySpeed { Eco, MenuOnly, Full }
 public enum Destination { Korean, Japanese, Chinese, Spanish, French, German, Italian, Portuguese, Russian, Polish }
+public enum KoreanFontChoice { BuiltIn, MalgunGothic }
 public sealed class Options : ModConfig
 {
     public override ConfigScope Mode=>ConfigScope.ClientSide;
@@ -32,6 +33,7 @@ public sealed class Options : ModConfig
         return true;
     }
     [DefaultValue(Destination.Korean),ReloadRequired] public Destination TargetLanguage=Destination.Korean;
+    [DefaultValue(KoreanFontChoice.BuiltIn)] public KoreanFontChoice KoreanFont = KoreanFontChoice.BuiltIn;
     [DefaultValue(true),ReloadRequired] public bool AutoTranslate=true;
     [DefaultValue(true),ReloadRequired] public bool BaseGameKorean=true;
     [DefaultValue(PlaySpeed.Eco),ReloadRequired] public PlaySpeed DuringPlay=PlaySpeed.Eco;
@@ -89,7 +91,7 @@ public sealed partial class Hangul : ModSystem
         tooltipDirty=false;lastTooltip=Stopwatch.GetTimestamp();
         try{ Invalidate?.Invoke(null,null); }catch{ }
     }
-    public string Status=>lang=="ko"?$"말다리 · 적용 {applied:N0} · 대기 {left:N0} · {note}":$"WordBridge [{lang}] · {applied:N0} applied · {left:N0} pending · {note}";
+    public string Status=>lang=="ko"?$"말다리 · 적용 {applied:N0} · 대기 {left:N0} · {note} · 글꼴 {ModContent.GetInstance<HangulFont>()?.FontStatus ?? "게임 내장"}":$"WordBridge [{lang}] · {applied:N0} applied · {left:N0} pending · {note}";
     // 창이 비활성화된 동안 입력 훅이 생략되더라도 첫 메뉴에서 시작한다.
     public override void PostSetupRecipes(){
         if (!Main.dedServ) PreviousInstall.Language(Target, message => Mod.Logger.Warn(message));
@@ -161,13 +163,22 @@ public sealed partial class Hangul : ModSystem
         for(int i=0;i<texts.Length;i++)entries[i]=new(i,texts[i].Key,texts[i].Value);
         // Only read game-owned localization objects on the main thread.
         List<string> moddedItems=null;
+        ItemKeys registered=null;
         if(lang=="ko"){
             moddedItems=new();
+            registered=new(){ShowDynamic=options.LiteralUI};
+            LiveItemCaptions.Session=registered;
             var labels=new List<LocalizedText>();
-            for(int i=Terraria.ID.ItemID.Count;i<ItemLoader.ItemCount;i++){
+            for(int i=coreKorean?1:Terraria.ID.ItemID.Count;i<ItemLoader.ItemCount;i++){
                 try{
                     var display=Lang.GetItemName(i);
-                    if(display?.BoundArgs is {Length:1})labels.Add(display);
+                    if(display==null)continue;
+                    if(display.BoundArgs==null){
+                        string full=i<Terraria.ID.ItemID.Count?null:ItemLoader.GetItem(i)?.FullName;
+                        registered.Add(i,display.Key,full);
+                    }
+                    if(i<Terraria.ID.ItemID.Count)continue;
+                    if(display.BoundArgs is {Length:1})labels.Add(display);
                     string name=display?.Key;
                     if(name!=null&&!KoreanCatalog.ItemKey(name))moddedItems.Add(name);
                 }catch{ }
@@ -181,13 +192,14 @@ public sealed partial class Hangul : ModSystem
         var progress=new SessionOutput((item,value)=>ready.Enqueue((item,value)),s=>note=s,
             n=>left=n,()=>applied,s=>Mod.Logger.Info(s),s=>Mod.Logger.Warn(s));
         var pacing=new PlayPacing(()=>inWorld,()=>speed==PlaySpeed.MenuOnly,speed==PlaySpeed.Eco);
-        var runner=new TranslationFactory(Mod,folder,settings,progress,pacing);
+        var runner=new TranslationFactory(Mod,folder,settings,progress,pacing){Registered=registered};
         worker=new Thread(()=>runner.Run(entries,available,moddedItems,unsupported,ct)) {
             IsBackground=true,Name="WordBridge offline",Priority=ThreadPriority.BelowNormal
         };
         worker.Start();
     }
     void Restore() {
+        LiveItemCaptions.Session=null;
         ready.Clear();
         ReleaseCombinations();
         foreach(var (t,pair) in owned)try{if(t.Value==pair.After)Set(t,pair.Before);}catch{}

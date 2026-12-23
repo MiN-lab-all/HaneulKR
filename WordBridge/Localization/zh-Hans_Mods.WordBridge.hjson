@@ -7,6 +7,11 @@ Configs: {
 			Tooltip: 请先将游戏语言设为 English，再在此选择简体中文并重新加载模组。游戏语言为中文时，自动翻译不会启动。
 		}
 
+		KoreanFont: {
+			Label: 韩文字体
+			Tooltip: 仅在目标语言为韩语时生效。保存后几秒内更改菜单、提示和对话中的韩文字体，保留英文字母、数字和图标。Malgun Gothic 仅适用于已安装该字体的 Windows 电脑。若不可用，将自动使用游戏内置字体。
+		}
+
 		BaseGameKorean: {
 			Label: 原版韩语翻译
 			Tooltip: 仅在目标语言为韩语时翻译支持的原版菜单、物品、NPC 名称与对话、钓鱼任务、幸福度和生物图鉴。若与其他韩语汉化包冲突，可关闭此选项。
@@ -40,6 +45,20 @@ Configs: {
 		LocalMemory: {
 			Label: 优先使用个人译文
 			Tooltip: 优先使用本机 WordBridgeOffline 文件夹中与原文匹配的个人译文。
+		}
+	}
+
+	KoreanFontChoice: {
+		Tooltip: ""
+
+		BuiltIn: {
+			Label: 游戏内置字体
+			Tooltip: ""
+		}
+
+		MalgunGothic: {
+			Label: Malgun Gothic
+			Tooltip: ""
 		}
 	}
 

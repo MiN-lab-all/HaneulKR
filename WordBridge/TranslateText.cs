@@ -14,6 +14,15 @@ internal sealed class TranslateText : ITextTranslator
     private readonly Func<ModelInput,string> neural;
     private readonly TooltipContext labels;
     private string owner,previous;
+    internal ItemReferences References {get;init;}
+    public bool HasBindings(Entry item)=>References?.Plan(item.Key)?.Binds==true;
+    ItemPhrases phrasing;
+    public string Translate(Entry entry,int role,string mod)
+    {
+        phrasing=References?.Plan(entry.Key);
+        try{return Translate(entry.Text,role,mod);}
+        finally{phrasing=null;}
+    }
     internal int Role { get; private set; }
     public string Translate(string text,int role,string mod)
     {
@@ -59,7 +68,7 @@ internal sealed class TranslateText : ITextTranslator
             return translated==text ? null:translated;
         }
         if(lang=="ko" && ControlLiterals.SeedRow(text) is string seed)return seed;
-        string exact=Speech(text)??(lang=="ko" && RuleLine.Candidate(text)?RuleLine.Line(Role,text):null)??Known(text);
+        string exact=phrasing?.Template(text)??Speech(text)??(lang=="ko" && RuleLine.Candidate(text)?RuleLine.Line(Role,text):null)??Known(text);
         if(exact!=null)return exact==text?null:exact;
         int budget=24;
         var context=lang=="ko" && !text.Contains("\\n") && !Patterns.IsMatch(text,@"\r(?!\n)") ? TooltipContext.Link(text):null;
@@ -78,7 +87,7 @@ internal sealed class TranslateText : ITextTranslator
     private string Lookup(string value) {
         if(lang!="ko")return Lexicon.Translate(value,lang);
         if(value.Contains('\n') || value.Contains('\r'))return Lexicon.Translate(value,lang);
-        return MechanicRules.Translate(value) ?? WeaponText.Line(value) ?? SituationKorean.Phrase(value) ?? CommonLines.Find(value) ?? Phrasebook.Short(value) ?? Lexicon.Translate(value,lang) ?? StatTemplates.Translate(value) ?? CombatLanguage.Translate(value) ?? ContextKorean.Phrase(value);
+        return CommunityTerms.Whole(value) ?? MechanicRules.Translate(value) ?? WeaponText.Line(value) ?? SituationKorean.Phrase(value) ?? CommonLines.Find(value) ?? Phrasebook.Short(value) ?? Lexicon.Translate(value,lang) ?? StatTemplates.Translate(value) ?? CombatLanguage.Translate(value) ?? ContextKorean.Phrase(value);
     }
 
     private delegate string Part(string s,ref int budget);
@@ -140,6 +149,7 @@ internal sealed class TranslateText : ITextTranslator
                 if(options!=null)return options;
             }finally{previous=prior;}
         }
+        if(phrasing?.Template(s) is string linked)return linked;
         if(lang=="ko" && RuleLine.Line(Role,s) is string mechanism)return mechanism;
         if(lang=="ko" && Role==KoreanRole.Effect && s.Contains("[i",StringComparison.Ordinal) &&
             EquipmentLines.Line(s) is string equipment)return equipment;
@@ -318,8 +328,10 @@ internal sealed class TranslateText : ITextTranslator
         }
         string Marker(Match m)=>Reserve(m.Value);
         string current=reference?.Current??s;
+        if(phrasing!=null)current=phrasing.Protect(current,Reserve);
         string prompt=lang=="ko" && Role!=KoreanRole.Name && labels!=null?
             labels.MarkNames(owner,current,Reserve):current;
+        if(lang=="ko")prompt=CommunityTerms.Protect(prompt,Reserve);
         if(protectClasses){
             var marked=WeaponClass.Protect(prompt,Reserve);
             if(marked==prompt)return null;

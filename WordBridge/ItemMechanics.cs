@@ -23,7 +23,7 @@ internal static class ItemMechanics {
     static readonly Regex Ratio=new(@"^(?:hits? (?:have|has) a |(?:you have a )?)(?<a>"+Num+@") in (?<b>"+Num+@") chance (?<x>not to consume ammo|to conserve ammo|not to consume ammunition|to deal double damage|to deal triple damage|to critically strike)$",O);
     static readonly Regex AlwaysCrit=new(@"^(?:(?<who>this weapon|the projectile|this projectile|projectiles|attacks|your attacks|hits|it) )?(?<v>always (?:deals? (?:a )?critical (?:strikes?|hits?)|critically strikes?|crits?)|(?:can never|cannot|can't|never) (?:deal (?:a )?critical (?:strikes?|hits?)|critically strike|crit))$",O);
     static readonly Regex PercentChange=new(@"^(?:your )?(?<stat>attack speed|movement speed|damage|damage taken|projectile speed|defense|mana cost|cooldown) (?:is )?(?<dir>reduced|decreased|increased) to (?<n>"+Num+@")%(?: of (?:its|the) original (?:value|amount))?$",O);
-    static readonly Regex Immunity=new(@"^(?<verb>grants? immunity to|makes you immune to|you are immune to|you are not immune to|does not grant immunity to) (?<what>knockback|fall damage|fire blocks|lava|poison|bleeding|freezing|burning|fire|confusion|silence|stuns?|slows?)$",O);
+    static readonly Regex Immunity=new(@"^(?<verb>grants? immunity to|makes you immune to|you are immune to|you are not immune to|does not grant immunity to) (?<what>knockback|fall damage|fire blocks|lava|poison|poisoned|bleeding|freezing|burning|fire|on fire|shadowflame|mutant fang|confusion|silence|stuns?|slows?)$",O);
     static readonly Regex ChargeAction=new(@"^(?<mouse>hold (?:down )?(?:left|right)[ -]click|hold (?:down )?the (?:left|right) mouse button) to charge(?: (?:the|your) (?<what>weapon|shot|attack|beam|bow))?(?:[,;] (?:then |and )?release to (?<action>fire|shoot|dash|attack))?$",O);
     static readonly Regex ChancePercent=new(@"^(?:(?:you have a |has a |attacks have a |hits have a ))?(?<n>"+Num+@")% chance (?<x>not to consume ammo|not to consume ammunition|to conserve ammo|to deal double damage|to deal triple damage|to critically strike)$",O);
     // Thresholds must retain strict versus inclusive comparisons. Only match at
@@ -69,6 +69,11 @@ internal static class ItemMechanics {
         if(r.StartsWith("max",StringComparison.Ordinal))
             return v.EndsWith('%')?"최대 "+name+"의 "+v+"를 회복합니다.":null;
         return name+WeaponText.Part(name,"을 ","를 ")+v+" 회복합니다.";
+    }
+    internal static bool UpdatedImmunity(string value) {
+        const StringComparison ci=StringComparison.OrdinalIgnoreCase;
+        return (value.Contains("immunity to",ci)||value.Contains("immune to",ci)) &&
+            (value.Contains("on fire",ci)||value.Contains("shadowflame",ci)||value.Contains("mutant fang",ci)||value.Contains("poisoned",ci));
     }
     internal static string Translate(string text){
         if(text.Length is <6 or >220||text.Contains('\n')||text.Contains('\r'))return null;
@@ -156,6 +161,7 @@ internal static class ItemMechanics {
         if(m.Success){
             string effect=m.Groups["what"].Value.ToLowerInvariant() switch{
                 "knockback"=>"넉백","fall damage"=>"낙하 피해","fire blocks"=>"뜨거운 블록의 피해","lava"=>"용암","poison"=>"독","bleeding"=>"출혈",
+                "on fire"=>"불이야! 디버프","poisoned"=>"중독","shadowflame"=>"그림자불꽃","mutant fang"=>"돌연변이 송곳니",
                 "freezing"=>"빙결","burning"=>"연소","fire"=>"불","confusion"=>"혼란","silence"=>"침묵","stun" or "stuns"=>"기절",_=>"둔화"};
             string verb=m.Groups["verb"].Value.ToLowerInvariant();
             return condition+effect+(verb=="does not grant immunity to"?" 면역을 부여하지 않습니다.":verb=="you are not immune to"?"에 면역이 없습니다.":"에 면역이 됩니다.");

@@ -270,7 +270,7 @@ Fishing Power|낚시 위력|釣りパワー|Poder de pesca|渔力|Puissance de p
 Cooldown|재사용 대기시간|クールダウン|Tiempo de recarga|冷却时间|Temps de recharge|Abklingzeit|Перезарядка|Tempo de recarga|Tempo di recupero|Czas odnowienia
 Explosion|폭발|爆発|Explosión|爆炸|Explosion|Explosion|Взрыв|Explosão|Esplosione|Eksplozja
 Fireball|화염구|火の玉|Bola de fuego|火球|Boule de feu|Feuerball|Огненный шар|Bola de fogo|Palla di fuoco|Kula ognia
-Banner|현수막|旗|Estandarte|旗帜|Bannière|Banner|Знамя|Estandarte|Stendardo|Sztandar
+Banner|배너|旗|Estandarte|旗帜|Bannière|Banner|Знамя|Estandarte|Stendardo|Sztandar
 Water|물|水|Agua|水|Eau|Wasser|Вода|Água|Acqua|Woda
 Fire|불|火|Fuego|火|Feu|Feuer|Огонь|Fogo|Fuoco|Ogień
 Ice|얼음|氷|Hielo|冰|Glace|Eis|Лёд|Gelo|Ghiaccio|Lód
@@ -638,7 +638,7 @@ Wood Wall=나무 벽면
 Stone Wall=돌 벽면
 Brick Wall=벽돌 벽면
 Log=통나무
-Banner=현수막
+Banner=배너
 Floppy Disk=플로피 디스크
 Chest of Drawers=서랍장
 Guard=경비병

@@ -8,7 +8,7 @@ namespace WordBridge;
 // first, and the rank within each mod prevents starvation behind one very large mod.
 internal sealed class TranslationQueue
 {
-    readonly Dictionary<(int Role,string Owner,string Text),List<Job>> groups=new();
+    readonly Dictionary<(int Role,string Owner,string Text,string Context),List<Job>> groups=new();
     readonly Dictionary<string,string> prior,priority;
     readonly bool scoped;
     internal int Count {get;private set;}
@@ -19,9 +19,9 @@ internal sealed class TranslationQueue
     }
     static int Priority(string k)=>k.Contains(".UI.")||k.Contains(".HelpUI.")||k.Contains(".RecipeCatalogue")?0:
         k.EndsWith(".SolynHandwrittenNoteFarewellText")?1:k.EndsWith(".Label")?2:k.EndsWith(".Tooltip")?3:k.EndsWith(".DisplayName")?5:4;
-    internal void Add(Entry item,string id,string mod,int role,string memoryId)
+    internal void Add(Entry item,string id,string mod,int role,string memoryId,string context="")
     {
-        var key=(role,scoped?mod:string.Empty,item.Text);
+        var key=(role,scoped?mod:string.Empty,item.Text,context);
         if(!groups.TryGetValue(key,out var list))groups[key]=list=new();
         var k=item.Key;
         bool fresh=(priority.TryGetValue(k,out var urgent)&&urgent==id)||

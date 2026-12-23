@@ -3235,7 +3235,7 @@ Illuminated=빛나는
 Supercharged=과충전된
 Acidic=산성
 Worn=낡은";
-    private const string Heads=@"Banner=현수막
+    private const string Heads=@"Banner=배너
 Proj=투사체
 Projectile=투사체
 Wall=벽면
@@ -3686,7 +3686,7 @@ Eel=뱀장어
 Snail=달팽이
 Skeleton=해골
 Slayer=학살자
-Creeper Banner=크리퍼 현수막
+Creeper Banner=크리퍼 배너
 Caster=시전자
 Soldier=병사
 Warrior=전사

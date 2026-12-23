@@ -48,9 +48,63 @@ internal sealed class ItemLanguage {
     static readonly Regex Code=new(@"^(?:[0-9]{1,5}(?:\.[0-9]+)?(?:mm|cm|kg|lb|mL|ml|kW|HP|MP)|[A-Z]{1,10}[-.]?[0-9]{1,7}[A-Z]{0,4})$",O);
     internal static bool IsModelNumber(string v)=>v.Length<=26 && Code.IsMatch(v);
     static readonly Regex HasHangul=new("[가-힣]",O);
+    // Productive item-only forms. Leave names outside this small vocabulary
+    // to the regular title grammar and model. Keep all named NPCs untouched.
+    static readonly Dictionary<string,string> Materials=new(StringComparer.Ordinal) {
+        ["Quiet"]="고요한",["Silent"]="소리 없는",["Whispering"]="속삭이는",["Hidden"]="숨겨진",
+        ["Seed"]="씨앗",["Seeds"]="씨앗",["Stone"]="돌",["Shard"]="파편",["Sapphire"]="사파이어",
+        ["Crystal"]="수정",["Bulb"]="구근",["Root"]="뿌리",["Petal"]="꽃잎",["Scale"]="비늘",
+        ["Fruit"]="열매",["Blossom"]="꽃",["Essence"]="정수",["Spore"]="포자",["Thread"]="실",
+        ["Wool"]="양털",["Silk Thread"]="비단실",["Steel Wire"]="강철 철사",["Bark"]="나무껍질",
+        ["Bronze Ingot"]="청동 주괴",["Steel Ingot"]="강철 주괴",["Acorns"]="도토리",["Husk"]="껍질",
+        ["Artifact"]="유물",["Alloy Plate"]="합금판",["Feather"]="깃털",["Leather Strap"]="가죽끈",
+        ["Ember"]="불씨",["Ember Core"]="불씨 핵",["Machine Part"]="기계 부품",["Seal"]="인장",
+        ["Opal"]="오팔",["Garnet"]="석류석",["Quartz"]="석영",["Onyx"]="마노",["Tourmaline"]="전기석",
+        ["Glass"]="유리",["Quarry"]="채석장",["Copper"]="구리",["Brass"]="황동",["Silver"]="은",
+        ["Tiger"]="호랑이",["Bear"]="곰",["Falcon"]="매",["Hawk"]="매",["Viper"]="독사",["Fox"]="여우",
+        ["Night"]="밤",["Lily"]="백합",["Briar"]="가시나무",["Rose"]="장미",["Bloom"]="꽃",["Thorn"]="가시",
+        ["Pendant"]="펜던트",["Charm"]="부적",["Beacon"]="신호기",["Gear"]="장치",["Prism Shard"]="프리즘 파편",["Ore Fragment"]="광석 조각",["Steel Shard"]="강철 파편"
+    };
+    static readonly Dictionary<string,string> Qualities=new(StringComparer.Ordinal) {
+        ["Umbral"]="그림자",["Glittering"]="반짝이는",["Luminous"]="빛나는",["Flickering"]="깜빡이는",
+        ["Scorched"]="그을린",["Tempered"]="담금질한",["Reclaimed"]="재생",["Rusted"]="녹슨",
+        ["Gleaming"]="빛나는",["Crystallized"]="결정화된",["Scattered"]="흩어진",["Runic"]="룬",
+        ["Twilight"]="황혼의",["Frostbound"]="서리에 묶인"
+    };
+    static string JoinedLight(string input)=>input switch {
+        "Amberlight"=>"호박빛","Emberlight"=>"불씨의 빛","Frostlight"=>"서릿빛","Starlight"=>"별빛",
+        "Sunlight"=>"햇빛","Moonlight"=>"달빛","Firelight"=>"불빛","Silverlight"=>"은빛",_=>null
+    };
+    internal string MaterialTitle(string input)
+    {
+        if(Materials.TryGetValue(input,out string plain))return plain;
+        int space=input.IndexOf(' ');
+        if(space<0)return input.EndsWith("light",StringComparison.Ordinal)?JoinedLight(input):null;
+        if(!Qualities.TryGetValue(input[..space],out string prefix)){
+            // A new compound may be assembled only when the final noun is
+            // equipment and every component has a dictionary reading.
+            var words=input.Split(' ');
+            if(words.Length is <2 or >4 || words[^1] is not ("Staff" or "Sword" or "Gear" or "Bow" or "Blade" or "Core" or "Ingot"
+                or "Charm" or "Ring" or "Helmet" or "Wand" or "Pendant" or "Beacon" or "Battery" or "Shard" or "Spear"
+                or "Seed" or "Seeds" or "Bulb" or "Fruit" or "Petal" or "Root" or "Scale" or "Essence" or "Thread" or "Spore"
+                or "Crystal" or "Fragment" or "Ore" or "Bar" or "Gem" or "Feather" or "Dust" or "Key"))return null;
+            for(int i=0;i<words.Length;i++){
+                var part=words[i];
+                if(part.Length<2||!char.IsAsciiLetterUpper(part[0])||!part.All(char.IsAsciiLetter))return null;
+                string component=Materials.GetValueOrDefault(part)??GameTerms.Component(part);
+                if(string.IsNullOrWhiteSpace(component)||!component.All(c=>c==' '||c is >= '가' and <= '힣'))return null;
+                words[i]=component;
+            }
+            return string.Join(" ",words);
+        }
+        string root=input[(space+1)..];
+        string known=catalog.ItemName(root)??Materials.GetValueOrDefault(root)??GameTerms.Component(root);
+        if(known==null || !HasHangul.IsMatch(known) || known.Any(char.IsAsciiLetter))return null;
+        return prefix+" "+known;
+    }
     internal string Name(string input){
         if(input.Length is <3 or >80)return null;
-        if(input=="{0} Banner")return "{0} 깃발";
+        if(input=="{0} Banner")return CommunityTerms.BannerFormat;
         if(input=="{0} Locator")return "{0} 탐지기";
         string direct=catalog.ItemName(input);
         if(direct!=null)return direct;
@@ -58,7 +112,7 @@ internal sealed class ItemLanguage {
         // so "Eye of … Banner" cannot be parsed as the eye of a banner.
         if(input.EndsWith(" Banner",StringComparison.Ordinal)){
             string target=catalog.NpcName(input[..^7]);
-            if(!string.IsNullOrEmpty(target)&&HasHangul.IsMatch(target))return target+" 깃발";
+            if(!string.IsNullOrEmpty(target)&&HasHangul.IsMatch(target))return target+" 배너";
         }
         var m=Title.Match(input);
         if(!m.Success||!m.Groups["adj"].Success&&!m.Groups["end"].Success)return null;
@@ -123,6 +177,9 @@ internal sealed class ItemLanguage {
             var label=ShortCaption.Match(s);
             if(label.Success)word="내 "+label.Groups["acronyms"].Value;
         }
+        // On Fire! ends in a punctuation mark that belongs to the buff name.
+        // Interpret exact immunity clauses before treating it as emphasis.
+        if(ItemMechanics.UpdatedImmunity(s))word??=ItemMechanics.Translate(s);
         word??=Template(s)??MechanicRules.Translate(s)??ItemMechanics.Translate(s)??WeaponText.Line(s);
         if(word==null)return null;
         return input[..(input.Length-input.TrimStart().Length)]+lead+word+tail+input[input.TrimEnd().Length..];

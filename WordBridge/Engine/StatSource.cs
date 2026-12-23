@@ -30,7 +30,7 @@ internal static class StatSource
         _=>s.EndsWith(" damage",System.StringComparison.Ordinal)&&Attacks(s[..^7]) is string t?t+"피해량":null
     };
     static string Equipment(string s)=>s switch{
-        "shield" or "shields"=>"방패","banner" or "banners"=>"깃발","accessories"=>"장신구","charm" or "charms"=>"부적",
+        "shield" or "shields"=>"방패","banner" or "banners"=>"배너","accessories"=>"장신구","charm" or "charms"=>"부적",
         "ring" or "rings"=>"반지","potion" or "potions"=>"포션","food"=>"음식","buff" or "buffs"=>"버프",
         "minions"=>"소환수","sentries"=>"센트리","feather" or "feathers"=>"깃털","wings"=>"날개","boots"=>"장화",
         "armor"or"armour"=>"방어구","equipment"=>"장비","this set"=>"이 세트","this item"=>"이 아이템",

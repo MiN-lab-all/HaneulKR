@@ -65,7 +65,15 @@ internal sealed class TranslationPlan
             if(owner==null)return default;
             int role=profile.Classify(item);
             needs=false;hits=0;
-            var draft=scan.Translate(v,role,owner);
+            // A complete vetted phrase hit should keep its original sentence.
+            // Only request a newly protected prompt on a miss.
+            if(index!=null && scan.HasBindings(item)){
+                string saved=scan.Translate(v,role,owner);
+                if(!needs && !string.IsNullOrWhiteSpace(saved))
+                    return new(item,new(Resolution.Translate,saved),id,owner,role,false,hits);
+                needs=false;hits=0;
+            }
+            var draft=scan.Translate(item,role,owner);
             return new(item,new(Resolution.Translate,draft),id,owner,role,needs,hits);
         }
     }

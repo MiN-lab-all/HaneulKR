@@ -7,6 +7,11 @@ Configs: {
 			Tooltip: Keep Terraria set to English and reload after changes. 게임 언어는 영어로 두고 변경 후 모드를 다시 불러오세요.
 		}
 
+		KoreanFont: {
+			Label: 한글 글꼴 / Korean font
+			Tooltip: "한국어 번역 시 메뉴·툴팁·대사의 한글만 바뀝니다.\n저장 후 몇 초가 걸릴 수 있습니다.\nWindows에서 맑은 고딕을 사용할 수 없으면 내장 글꼴을 유지합니다.\nKorean only. Choose Built-in or Malgun Gothic and save.\nMalgun Gothic requires the installed Windows font."
+		}
+
 		BaseGameKorean: {
 			Label: 본편 한국어 번역 / Korean for Terraria
 			Tooltip: 한국어를 선택하면 본편 메뉴, 아이템, 효과, NPC 이름과 대사, 낚시 퀘스트, 행복도, 생물 도감을 번역합니다. 다른 본편 한글 패치와 겹치면 꺼 주세요. Korean only. Includes NPC dialogue, quests, happiness and the Bestiary. Disable if another pack translates Terraria.
@@ -40,6 +45,20 @@ Configs: {
 		LocalMemory: {
 			Label: Personal overrides / 개인 번역 우선
 			Tooltip: Use matching personal translations stored locally under WordBridgeOffline.
+		}
+	}
+
+	KoreanFontChoice: {
+		Tooltip: ""
+
+		BuiltIn: {
+			Label: 게임 내장
+			Tooltip: ""
+		}
+
+		MalgunGothic: {
+			Label: 맑은 고딕
+			Tooltip: ""
 		}
 	}
 

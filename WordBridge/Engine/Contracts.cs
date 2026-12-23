@@ -49,6 +49,8 @@ internal interface IPhraseIndex
 internal interface ITextTranslator
 {
     string Translate(string text,int role,string owner);
+    bool HasBindings(Entry item)=>false;
+    string Translate(Entry item,int role,string owner)=>Translate(item.Text,role,owner);
 }
 
 // Split the journal (sequential writes by one owner) from small metadata snapshots.
@@ -75,7 +77,7 @@ internal sealed record SessionOutput(
     Action<Entry,string> Submit,Action<string> Status,Action<int> SetPending,
     Func<int> Applied,Action<string> Info,Action<string> Warn);
 
-internal enum Resolution { Continue, Translate, Reviewed, Pattern, User, Keep, Skip, Ignore }
+internal enum Resolution { Continue, Translate, Reviewed, Pattern, BindItem, User, Keep, Skip, Ignore }
 internal readonly record struct Decision(Resolution Kind,string Value=null);
 
 // Rules may resolve a complete item, defer to the next rule or ask for neural translation.
@@ -86,7 +88,7 @@ internal interface ILanguageProfile
 {
     IReadOnlyList<EntryRule> Rules {get;}
     int Classify(Entry entry);
-    string MemoryId(string id,int role,string owner);
+    string MemoryId(string id,int role,string owner,string source);
     ITextTranslator CreateTranslator(Func<ModelInput,string> decode);
     string Finish(Entry entry,string value,out bool repaired);
 }

@@ -8,3 +8,10 @@ Disable the previous version before enabling WordBridge. The English-to-Korean m
 
 Client only. About 609 MB. Tested on Windows x64. Translates English mod localization entries. Base-game coverage is partial and available in Korean only. Selected Korean and Japanese UI and caption support. No general OCR. Machine translations may be wrong or incomplete.
 OPUS-MT by Helsinki-NLP, fine-tuned by MiN (CC BY 4.0). Prior package by teamwon. M2M100 by Facebook AI / Xenova (MIT). Changes and licenses in Licenses/Models.txt.
+
+Korean font / 한글 글꼴
+Choose Built-in or Malgun Gothic in the client settings, then save. Only Korean glyphs change. Malgun Gothic uses an installed Windows font. The built-in font stays in use if the face is unavailable or while it is loading.
+
+말다리 설정에서 한글 글꼴을 게임 내장 또는 맑은 고딕으로 선택하고 저장하세요. 한국어 번역을 사용할 때 한글만 바뀝니다. 맑은 고딕을 준비 중이거나 Windows에 설치된 글꼴을 사용할 수 없으면 내장 글꼴로 표시합니다.
+
+在客户端设置中选择游戏内置字体或 Malgun Gothic 并保存。此选项仅对韩文有效。若 Windows 未安装该字体，或字体尚未加载完成，将继续使用游戏内置字体。

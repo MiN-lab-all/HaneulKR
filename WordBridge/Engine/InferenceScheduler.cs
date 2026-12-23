@@ -110,7 +110,7 @@ internal sealed class InferenceScheduler
                     var list=order[n];
                     var first=list[0];
                     unresolved=false;
-                    var result=translator.Translate(first.Item.Text,first.Role,first.ModName);
+                    var result=translator.Translate(first.Item,first.Role,first.ModName);
                     lock(writerGate){
                         token.ThrowIfCancellationRequested();
                         completed(list,result,!unresolved);

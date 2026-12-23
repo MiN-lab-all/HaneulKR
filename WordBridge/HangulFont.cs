@@ -13,14 +13,13 @@ using Glyph = ReLogic.Graphics.DynamicSpriteFont.SpriteCharacterData;
 
 namespace WordBridge;
 
-// 기본 UI와 모드 글꼴의 기존 문자·수치·기호를 보존하고 목표 언어에 없는 글리프만 추가한다.
-// 기존 문자 이미지는 현재 세션에 로드된 Terraria 글꼴을 참조한다.
+// 기본 설정에서는 표시할 수 없는 문자만 보충한다. 한글 글꼴 선택과 복원은 Fonts 폴더에서 처리한다.
 [Autoload(Side = ModSide.Client)]
-public sealed class HangulFont : ModSystem
+public sealed partial class HangulFont : ModSystem
 {
     public override bool IsLoadingEnabled(Mod mod) => !PreviousInstall.Active;
     private const int Syllables = 11172;
-    private readonly Dictionary<DynamicSpriteFont, List<(char Key, Texture2D Page)>> inserted = new();
+    private readonly Dictionary<DynamicSpriteFont, Dictionary<char, Glyph>> inserted = new();
     private readonly Dictionary<AssetRepository, int> scanned = new();
     private readonly HashSet<DynamicSpriteFont> checkedFonts = new();
     private DynamicSpriteFont[] sources = Array.Empty<DynamicSpriteFont>();
@@ -34,6 +33,7 @@ public sealed class HangulFont : ModSystem
     {
         if (Main.dedServ) return;
         ready = true;
+        Main.OnPostDraw += OnFontDraw;
         Main.QueueMainThreadAction(Refresh);
     }
 
@@ -67,21 +67,24 @@ public sealed class HangulFont : ModSystem
         ready = false;
         stopped = true;
         if (Main.dedServ) return;
+        Main.OnPostDraw -= OnFontDraw;
         if (Terraria.Program.IsMainThread) Restore();
         else Main.QueueMainThreadAction(Restore);
     }
 
     private void Restore()
     {
+        EndSelection();
         foreach (var entry in inserted)
         {
             var chars = entry.Key.SpriteCharacters;
-            foreach (var (key, page) in entry.Value)
-                if (chars.TryGetValue(key, out var current) && ReferenceEquals(current.Texture, page))
+            foreach (var (key, original) in entry.Value)
+                if (chars.TryGetValue(key, out var current) && KoreanFontBinding.Same(current, original))
                     chars.Remove(key);
         }
         inserted.Clear();
         alphabet = null;
+        nativeFaces.Clear();
         checkedFonts.Clear();
         scanned.Clear();
         sources = previous = Array.Empty<DynamicSpriteFont>();
@@ -144,6 +147,7 @@ public sealed class HangulFont : ModSystem
                 .Select(a => a.Value).Where(f => f?.SpriteCharacters != null).Distinct().ToArray();
             // A second localization callback often uses exactly the same fonts.
             if (sources.Length > 0 && standard.SequenceEqual(previous) &&
+                (sourceWait == 0 || nativeFaces.ContainsKey(standard[0])) &&
                 sources.All(font => font.SpriteCharacters.ContainsKey(Probe)))
             {
                 ScanLoadedFonts();
@@ -165,6 +169,8 @@ public sealed class HangulFont : ModSystem
                 Mod.Logger.Warn($"Hangul fonts: no glyph provider found for {Hangul.Target}.");
                 return;
             }
+            if (korean)
+                foreach (var font in sources) nativeFaces.Add(font, new KoreanOriginals(font));
             foreach (var font in standard)
                 if (!sources.Contains(font)) FillMissing(font);
             string coverage = korean ? $"{CountSyllables(standard[0])}/{Syllables}" : Hangul.Target;
@@ -206,10 +212,10 @@ public sealed class HangulFont : ModSystem
         }
     }
 
-    private List<(char, Texture2D)> Changes(DynamicSpriteFont target)
+    private Dictionary<char, Glyph> Changes(DynamicSpriteFont target)
     {
         if (!inserted.TryGetValue(target, out var changes))
-            inserted[target] = changes = new List<(char, Texture2D)>();
+            inserted[target] = changes = new();
         return changes;
     }
 
@@ -223,7 +229,7 @@ public sealed class HangulFont : ModSystem
         int ideal = hasCap ? cap.Glyph.Height * 11 / 10 : line * 2 / 3;
         var source = sources.OrderBy(f =>
         {
-            int h = f.SpriteCharacters[Probe].Glyph.Height;
+            int h = FallbackFor(f, Probe, f.SpriteCharacters[Probe]).Glyph.Height;
             return Math.Abs(h - ideal) + Math.Max(0, h - line) * 3;
         }).First();
         var patches = Changes(target);
@@ -239,11 +245,14 @@ public sealed class HangulFont : ModSystem
         {
             if (table.ContainsKey(c) || !source.SpriteCharacters.TryGetValue(c, out var g) ||
                 g.Texture == null || g.Texture.IsDisposed) continue;
+            g = FallbackFor(source, c, g);
+            if (!KoreanFontBinding.Valid(g)) continue;
             int y = Math.Clamp(center - g.Glyph.Height / 2, 0, Math.Max(0, line - g.Glyph.Height));
             var pad = new Rectangle(g.Padding.X, y, g.Padding.Width, line);
-            if (table.TryAdd(c, new Glyph(g.Texture, g.Glyph, pad, g.Kerning)))
-                patches.Add((c, g.Texture));
+            var added = new Glyph(g.Texture, g.Glyph, pad, g.Kerning);
+            if (table.TryAdd(c, added)) patches.Add(c, added);
         }
+        if (patches.Count != 0 && atlas is { Complete: true }) lateFaces.Enqueue(target);
         return patches.Count;
     }
 

@@ -32,13 +32,17 @@ internal sealed class TooltipContext {
         else names[text]=val;
     }
     // Calculated only during the single-threaded scan, after all names were registered.
-    readonly Dictionary<string,string> signatures=new(StringComparer.Ordinal);
-    internal string Signature(string owner){
+    readonly Dictionary<(string Owner,bool Current),string> signatures=new();
+    internal string Signature(string owner,bool current=true){
         if(!byMod.TryGetValue(owner,out var names))return "";
-        if(!signatures.TryGetValue(owner,out var result)){
-            var rows=names.OrderBy(k=>k.Key,StringComparer.Ordinal)
-                .Select(p=>p.Key.Length+":"+p.Key+(p.Value?.Length??-1)+":"+p.Value);
-            signatures[owner]=result=SourceRules.Id(owner,string.Concat(rows));
+        if(!signatures.TryGetValue((owner,current),out var result)){
+            var rows=new System.Text.StringBuilder();
+            foreach(var pair in names.OrderBy(k=>k.Key,StringComparer.Ordinal)){
+                string key=pair.Key,value=pair.Value;
+                if(!current && !CommunityTerms.PriorCacheRow(key,ref value))continue;
+                rows.Append(key.Length).Append(':').Append(key).Append(value?.Length??-1).Append(':').Append(value);
+            }
+            signatures[(owner,current)]=result=rows.Length==0?"":SourceRules.Id(owner,rows.ToString());
         }
         return result;
     }

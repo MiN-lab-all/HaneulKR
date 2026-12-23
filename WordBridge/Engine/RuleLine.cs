@@ -13,12 +13,13 @@ internal static class RuleLine
     internal static bool Candidate(string text)=>text.Length is >=9 and <=320 &&
         !text.Contains('\n')&&!text.Contains('\r') &&
         (text.Contains("yield",ci)||text.Contains("deviation",ci)||text.Contains("not consumed",ci)||
-         text.Contains("graz",ci)||IsHealth(text)||AbilityLimit.Candidate(text)||DamageFactors.Candidate(text)||CombatClause.WorthTrying(text)||ResourceFlow.Candidate(text)||ContactEffect.Candidate(text)||BonusScope.Candidate(text)||EffectSyntax.Candidate(text));
+         text.Contains("graz",ci)||ItemMechanics.UpdatedImmunity(text)||IsHealth(text)||AbilityLimit.Candidate(text)||DamageFactors.Candidate(text)||CombatClause.WorthTrying(text)||ResourceFlow.Candidate(text)||ContactEffect.Candidate(text)||BonusScope.Candidate(text)||EffectSyntax.Candidate(text));
     internal static string Line(int role,string raw)
     {
         if(role is not (KoreanRole.Effect or KoreanRole.Menu) || raw==null || raw.Length is <9 or >320)return null;
         string body=raw.Trim();
         string result=SupplyText.Line(role,body);
+        if(result==null && role==KoreanRole.Effect && ItemMechanics.UpdatedImmunity(body))result=ItemMechanics.Translate(body);
         if(result==null && role==KoreanRole.Effect && BonusScope.Candidate(body))result=BonusScope.Render(body);
         if(result==null && role==KoreanRole.Effect && IsHealth(body))result=SurvivalText.Render(body);
         if(result==null && role==KoreanRole.Effect && body.Contains("graz",ci))result=GrazeText.Render(body);

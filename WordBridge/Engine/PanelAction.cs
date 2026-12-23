@@ -13,7 +13,7 @@ internal static class PanelAction
     const string Invitee=@"(?:@[A-Za-z_][A-Za-z0-9_]{0,31}|\{(?:\d{1,2}|[A-Za-z_][A-Za-z0-9_]{0,31})\}|%s)";
     static readonly Regex Invitation=new(@"\Ainvite (?<target>"+Invitee+@"|\[c/[a-f0-9]{6}:"+Invitee+@"\]) to (?:join )?(?:the |your |our )?(?<group>party|team|group)[.!]?\z",R);
     // A titled dependency in a short UI prompt is a name. Keep it searchable.
-    static readonly Regex RequiredMod=new(@"\A[Ii]nstall (?<mod>[A-Z][A-Za-z0-9_'-]{1,31}(?: [A-Z][A-Za-z0-9_'-]{0,31}){0,5}) to use(?: this (?:feature|option))?[.!]?\z",RegexOptions.CultureInvariant);
+    static readonly Regex RequiredMod=new(@"\A[Ii]nstall (?<mod>[A-Z][A-Za-z0-9_'’-]{1,31}(?: [A-Z][A-Za-z0-9_'’-]{0,31}){0,5}) to use(?: this (?:feature|option))?[.!]?\z",RegexOptions.CultureInvariant);
     static readonly Regex Owner=new(@"\AOnly (?:the |an? )?(?<actor>server owner|server admin|server admins|server host|owner|owners|host|admins?|administrators?|team leader|team members|moderators?|party leader|creator) "+
         @"(?:can|may) (?<op>create|rename|edit|change|use|remove|delete|move|open|close|save|load|share|reset|update|enable|disable|access|toggle|copy|view) "+
         @"(?:(?<det>a|an|this|the|these|that) )?(?:(?<state>shared|locked|private|public|custom|global) )?"+
@@ -176,7 +176,10 @@ internal static class PanelAction
            (key?.StartsWith("Mods.",StringComparison.Ordinal)==true && key.EndsWith("ToUse",StringComparison.Ordinal) &&
             key.Contains(".Common.Install",StringComparison.Ordinal)))){
             var match=RequiredMod.Match(raw);
-            if(match.Success)return "이 기능은 "+match.Groups["mod"].Value+" 설치 후 사용할 수 있습니다.";
+            if(match.Success){
+                string name=match.Groups["mod"].Value;
+                return "이 기능은 "+(CommunityTerms.ModTitle(name)??name)+" 설치 후 사용할 수 있습니다.";
+            }
         }
         if(raw.Contains("click ",CI)||raw.StartsWith("press ",CI)||raw.StartsWith("use ",CI)||raw.StartsWith("bind ",CI)||raw.StartsWith("assign ",CI))
             return SelectorLanguage.IsPanel(key)?Keys(raw):null;

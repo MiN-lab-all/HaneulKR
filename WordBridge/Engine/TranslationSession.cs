@@ -11,6 +11,7 @@ namespace WordBridge;
 // publication path are used for cached, accelerated and newly generated text.
 internal sealed class TranslationSession
 {
+    internal ItemReferences References {get;init;}
     readonly RunOptions options;
     readonly SessionOutput output;
     readonly ISessionFiles files;
@@ -59,6 +60,7 @@ internal sealed class TranslationSession
             seconds=elapsed.ElapsedMilliseconds/1000.0,appliedAtLastSample=output.Applied(),
             accepted=coreApplied+dictionary+custom+reused+produced,left,coreApplied,coreSkipped,
             dictionary,patternCount,repaired,personal=custom,reused,existing=kept,
+            itemPassages=References?.Matched??0,itemAligned=References?.Changed??0,itemRejected=References?.Rejected??0,itemUnresolved=References?.AmbiguousOrUnavailable??0,
             computed=scheduler.Computed,secondPass=scheduler.Attempts,recovered=scheduler.Recovered,voiceTried=scheduler.Voiced,voiceChosen=scheduler.Selected,produced,declined,retained,partialEnglish,incomplete,note
         });
     }
@@ -76,6 +78,11 @@ internal sealed class TranslationSession
         switch(result.Kind){
             case Resolution.Skip:retained++;return;
             case Resolution.Keep:kept++;return;
+            case Resolution.BindItem:
+                // No decoder or cache needed for a literal item label. Submit
+                // only after the referenced item has a valid localized name.
+                References.Submit(item,item.Text);
+                dictionary++;return;
             case Resolution.Reviewed:
             case Resolution.Pattern:
                 if(result.Kind==Resolution.Pattern)patternCount++;
@@ -98,18 +105,21 @@ internal sealed class TranslationSession
             else retained++;
             return;
         }
-        string memoryId=profile.MemoryId(id,role,owner);
+        string memoryId=profile.MemoryId(id,role,owner,v);
+        string context=References?.Scope(item.Key)??"";
+        if(context.Length>0)memoryId=SourceRules.Id(memoryId,context);
         if(cache.TryGetValue(memoryId,out string done)){
             if(done==""){retained++;return;}
             if(check.Accept(v,done)){Submit(item,Finish(item,done));reused++;return;}
         }
-        queue.Add(item,id,owner,role,memoryId);
+        queue.Add(item,id,owner,role,memoryId,context);
     }
     internal void Run(IEnumerable<Entry> entries)
     {
         plan.Visit(entries,Commit,ct);
         ct.ThrowIfCancellationRequested();
         queued=left=queue.Count;
+        References?.Flush(!options.AutoTranslate||left==0);
         output.SetPending(left);
         output.Info($"Offline {options.Language}: dictionary={dictionary}, custom={custom}, cached={reused}, existing={kept}, pending={left}, unique={queue.Unique}");
         if(!options.AutoTranslate || left==0){
@@ -144,6 +154,7 @@ internal sealed class TranslationSession
                 else declined++;
             }
             left-=group.Count;
+            if(left==0)References?.Flush(true);
             output.SetPending(left);
             if(time.ElapsedMilliseconds>1500){writer.Flush();Report();time.Restart();}
         }

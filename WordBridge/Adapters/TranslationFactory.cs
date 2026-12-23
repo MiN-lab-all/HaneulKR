@@ -12,6 +12,7 @@ namespace WordBridge;
 internal sealed class TranslationFactory
 {
     readonly Mod mod;
+    internal ItemKeys Registered {get;init;}
     readonly string folder;
     readonly RunOptions options;
     readonly SessionOutput output;
@@ -23,6 +24,7 @@ internal sealed class TranslationFactory
     internal void Run(Entry[] entries,HashSet<string> mods,List<string> moddedItems,HashSet<string> unsupported,CancellationToken ct)
     {
         ISessionFiles files=null;
+        ItemReferences links=null;
         try {
             var elapsed=Stopwatch.StartNew();
             string lang=options.Language;
@@ -33,13 +35,22 @@ internal sealed class TranslationFactory
             var preferences=options.Personal?files.Read("personal.json"):new Dictionary<string,string>();
             var check=new TranslationCheck(lang);
             var catalog=ko?new KoreanCatalog(mod):null;
+            var items=ko?new ItemLanguage(catalog,moddedItems):null;
+            SessionOutput target=output;
+            if(ko){
+                using var rules=mod.GetFileStream("Korean/ItemReferences.hkt");
+                links=new ItemReferences(entries,Registered,items,rules,preferences,output,check,ct,
+                    pace.InWorld?1:Math.Min(options.Workers,Math.Clamp(Environment.ProcessorCount/4,1,4)));
+                target=output with {Submit=links.Submit};
+            }
             int applied=0,skipped=0,custom=0;
             if(options.BaseGame && ko){
-                (applied,skipped,custom)=BaseLocalization.Apply(entries,catalog,preferences,output,check,ct,
+                (applied,skipped,custom)=BaseLocalization.Apply(entries,catalog,preferences,target,check,ct,
                     ()=>pace.InWorld?1:Math.Min(2,options.Workers));
                 if(!options.Personal && entries.All(e=>!e.Key.StartsWith("Mods.",StringComparison.Ordinal)||
                     e.Key.StartsWith("Mods.ModLoader.",StringComparison.Ordinal)||e.Key.StartsWith("Mods.WordBridge.",StringComparison.Ordinal))){
                     const string note="메뉴 및 본편 번역 적용";
+                    links.Flush(true);
                     output.Status(note);
                     files.Write("progress.json",new{language=lang,queued=0,seconds=elapsed.Elapsed.TotalSeconds,accepted=applied+custom,
                         left=0,coreApplied=applied,coreSkipped=skipped,personal=custom,computed=0,note});
@@ -51,10 +62,9 @@ internal sealed class TranslationFactory
             string name=PreviousInstall.CacheFile(lang);
             var memory=new ResilientMemory(new FileTranslationMemory(folder,name),output.Warn);
             var bank=ko?new ModelHints(mod):null;
-            var items=ko?new ItemLanguage(catalog,moddedItems):null;
             var common=new CommonRules(lang,check,preferences,mods,ResidentNames.NameSource,
                 k=>items?.IsName(k)??KoreanCatalog.ItemKey(k));
-            var korean=ko?new KoreanRules(check,catalog,items,unsupported,entries,preferences,ct):null;
+            var korean=ko?new KoreanRules(check,catalog,items,unsupported,entries,preferences,ct){References=links}:null;
             var profile=new LanguageProfile(lang,common,korean);
             var pool=new EmbeddedDecoders(mod,lang);
             var scheduler=new InferenceScheduler(pool,bank,pace,profile);
@@ -62,13 +72,14 @@ internal sealed class TranslationFactory
             // scheduling parallel batches immediately on entering a world.
             int maxReaders=ko && entries.Length>=26000
                 ? Math.Min(options.Workers,Math.Clamp(Environment.ProcessorCount/4,1,4)) : 1;
-            var session=new TranslationSession(options,output,files,memory,check,profile,bank,
-                scheduler,elapsed,ct,applied,skipped,custom,()=>pace.InWorld?1:maxReaders);
+            var session=new TranslationSession(options,target,files,memory,check,profile,bank,
+                scheduler,elapsed,ct,applied,skipped,custom,()=>pace.InWorld?1:maxReaders){References=links};
             session.Run(options.BaseGame && ko?entries.Where(e=>!KoreanCatalog.Core(e.Key)):entries);
         }catch(OperationCanceledException) when(ct.IsCancellationRequested){}
         catch(Exception error){
             output.Status("Original text retained");
             if(!ct.IsCancellationRequested){
+                links?.Flush(true);
                 output.Warn("Offline fallback: "+error);
                 files?.Write("last-error.json",new{error=error.GetType().Name});
             }

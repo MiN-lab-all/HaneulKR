@@ -103,7 +103,7 @@ public sealed class LiteralSystem : ModSystem
             }
             // Only the verified client formatter sees the shorter line. The dialogue
             // instance keeps all original typewriter frames and its end trigger.
-            if (profile.ModName == "Redemption" && (profile.Version is "0.8.0.5010" or "0.8.0.5020") && language == "ko")
+            if (profile.ModName == "Redemption" && (profile.Version is "0.8.0.5010" or "0.8.0.5020" or "0.8.0.5030") && language == "ko")
             {
                 try
                 {
@@ -325,10 +325,10 @@ public sealed class LiteralSystem : ModSystem
             new Target(0x060093AF, "Redemption.Globals.SludgeSpoonCondition", "GetConditionDescription", new Line[] {
                 new Line("DCD8450ED5AF371FF88743A9A10FCDEFF08CDE9AF704754BA036741DEB015863", "다른 점액 덩어리를 흡수한 수에 따라 드롭 확률 증가", "ほかのスライムを吸収した数に応じてドロップ率が上昇", 1) }),
         });
-        // The inspected 5010 and 5020 share sites. Keep the 5000 line digests
+        // The inspected 5010, 5020 and 5030 share sites. Keep the 5000 line digests
         // and method identities, with an explicit token map, never an offset.
         if (ModLoader.TryGetMod("Redemption", out var installed) &&
-            (installed.Version.ToString() is "0.8.0.5010" or "0.8.0.5020"))
+            (installed.Version.ToString() is "0.8.0.5010" or "0.8.0.5020" or "0.8.0.5030"))
         {
             redemption = redemption with
             {
@@ -491,6 +491,79 @@ public sealed class LiteralSystem : ModSystem
                         0x06004811 => 0x06004814,
                         0x0600481E => 0x06004821,
                         0x06008CA4 => 0x06008CA6,
+                        _ => 0
+                    }
+                }).Where(site => site.Token != 0).ToArray()
+            };
+        }
+        // 5030의 표시 메서드 56개와 FormatText 본문을 5020과 대조했다.
+        // 5010 기준 토큰에서 직접 찾고, 다른 모듈 ID에는 위 검증을 통과시키지 않는다.
+        else if (redemption.Version == "0.8.0.5010" && installed?.Version.ToString()=="0.8.0.5030")
+        {
+            redemption = redemption with
+            {
+                Version = "0.8.0.5030",
+                Build = new Guid("19f4dff0-d6f3-43df-ac8a-2345ef6f1c52"),
+                Methods = redemption.Methods.Select(site => site with
+                {
+                    Token = site.Token switch
+                    {
+                        0x06000103 => 0x06000103,
+                        0x06000104 => 0x06000104,
+                        0x06000105 => 0x06000105,
+                        0x06006784 => 0x060067AE,
+                        0x060094B3 => 0x060094DD,
+                        0x06007216 => 0x06007240,
+                        0x0600748E => 0x060074B8,
+                        0x0600752F => 0x06007558,
+                        0x060074AD => 0x060074D7,
+                        0x06007996 => 0x060079BF,
+                        0x06008F8C => 0x06008FB6,
+                        0x06008FE3 => 0x0600900D,
+                        0x06009378 => 0x060093A2,
+                        0x0600937D => 0x060093A7,
+                        0x06009380 => 0x060093AA,
+                        0x06009384 => 0x060093AE,
+                        0x06009388 => 0x060093B2,
+                        0x0600938C => 0x060093B6,
+                        0x06009390 => 0x060093BA,
+                        0x06009394 => 0x060093BE,
+                        0x06009398 => 0x060093C2,
+                        0x0600939C => 0x060093C6,
+                        0x060093A0 => 0x060093CA,
+                        0x060093A4 => 0x060093CE,
+                        0x060093A8 => 0x060093D2,
+                        0x060093AC => 0x060093D6,
+                        0x060093B0 => 0x060093DA,
+                        0x060093B4 => 0x060093DE,
+                        0x060093C4 => 0x060093EE,
+                        0x060032BF => 0x060032E8,
+                        0x060035F8 => 0x06003621,
+                        0x06003D21 => 0x06003D4A,
+                        0x0600455A => 0x06004584,
+                        0x060045A0 => 0x060045CA,
+                        0x060045B1 => 0x060045DB,
+                        0x060045C2 => 0x060045EC,
+                        0x060045D1 => 0x060045FB,
+                        0x06004635 => 0x0600465F,
+                        0x06004653 => 0x0600467D,
+                        0x0600467F => 0x060046A9,
+                        0x06004695 => 0x060046BF,
+                        0x060046BB => 0x060046E5,
+                        0x060046DD => 0x06004707,
+                        0x060046F8 => 0x06004722,
+                        0x06004712 => 0x0600473C,
+                        0x0600472F => 0x06004759,
+                        0x06004740 => 0x0600476A,
+                        0x06004756 => 0x06004780,
+                        0x0600476F => 0x06004799,
+                        0x06004784 => 0x060047AE,
+                        0x060047A4 => 0x060047CE,
+                        0x060047C2 => 0x060047EC,
+                        0x06004803 => 0x0600482D,
+                        0x06004811 => 0x0600483B,
+                        0x0600481E => 0x06004848,
+                        0x06008CA4 => 0x06008CCE,
                         _ => 0
                     }
                 }).Where(site => site.Token != 0).ToArray()

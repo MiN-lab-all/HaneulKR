@@ -1,6 +1,6 @@
 displayName = 말다리 | WordBridge | 模组翻译
 author = MiN
-version = 0.8.4
+version = 0.8.5
 side = Client
 includeSource = false
 hideCode = false

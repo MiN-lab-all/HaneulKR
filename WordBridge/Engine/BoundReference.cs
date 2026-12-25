@@ -59,7 +59,12 @@ internal sealed record BoundReference(string Current,string Prior,string Label)
         if(noun.Length!=0 && noun[^1] is >= '가' and <= '힣' && tail.Length>0){
             int final=(noun[^1]-'가')%28;
             var m=Patterns.Match(tail,@"^ *(은|는|이|가|을|를|와|과|으로|로|의|도|만|에|에게|에서)(?=$|[\s,?!;.])");
-            if(m.Success){
+            // A spaced demonstrative may introduce the next phrase. Do not
+            // rewrite "이 책" to "가 책" when a preceding label ends in a vowel.
+            bool demonstrative=m.Success && m.Groups[1].Index>0 && m.Groups[1].Value=="이"
+                && m.Length+1<tail.Length && tail[m.Length]==' ' && tail[m.Length+1] is >= '가' and <= '힣'
+                && !Patterns.IsMatch(tail[m.Length..],@"^ +[가-힣]{1,16}(?:니다|해요|있다|없다|한다|된다)(?=$|[\s.!?,])");
+            if(m.Success && !demonstrative){
                 string particle=m.Groups[1].Value switch {
                     "은" or "는" => final==0?"는":"은",
                     "이" or "가" => final==0?"가":"이",

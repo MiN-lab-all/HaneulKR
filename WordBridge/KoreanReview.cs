@@ -9,7 +9,7 @@ internal static class KoreanReview {
     static readonly Regex NegKo=new(@"않|못|없|안 |금지|불가|아니|아닙|아님|아닌|막|말|피하|방지|금물|차단|무효|해제|제외|무시|면역|비활성|미적용|필요 없이|억제|불능|마세요|제한|무관|지우|안되|안됩|불가능|말아|보호|봉인|중단|하지 마|무소모",O);
     static readonly Regex NoShop=new(@"홈페이지|상품상세|상품 정보|구매 문의|상품 페이지|주문 내역|판매 문의|개인정보 처리|회원 가입|문의하시면|견적서|상담원|상품명|판매가|세금 포함|인기 상품|검색결과|주소창|고객센터|드롭다운 목록을|고객님|머니백|도메인 등록|택배|쇼핑 카트|상품 설명|장바구니|구입 문의|반품|제품 정보|품절입니다|이메일 주소",O);
     static readonly Regex JosaRule=new(@"(?<=[가-힣])(?:은|는|을|를|가|과|와|으로|로)(?=$|[\s,.;!?])",O);
-    static readonly Regex Grammar=new(@"(피해|체력|마나|플레이어|상자|소지품|아이템|세트|재료|치명타|장비|대상|투사체|무기|보스|버프|갑옷|방어력|스킬|효과|적중|속도|화염|공격|기력|발사|회복|마법|재사용 대기시간|디버프|기절|확률|시간|넉백|소환수|지팡이|검|타일|제작법|도구|장신구|저장소)(은|는|을|를|이|가|과|와|으로|로)(?=$|[\s,.;!?])",O);
+    static readonly Regex Grammar=new(@"(피해|체력|마나|플레이어|상자|소지품|아이템|세트|재료|치명타|장비|대상|투사체|무기|보스|버프|갑옷|방어력|스킬|효과|적중|속도|화염|공격|기력|발사|회복|마법|재사용 대기시간|디버프|기절|확률|시간|넉백|소환수|지팡이|검|타일|제작법|도구|장신구|저장소|센트리)(은|는|을|를|이|가|과|와|으로|로)(?=$|[\s,.;!?])",O);
     static readonly Regex Context=new(@"\b(?:item|items|inventory|chest|recipe|storage|potion|sword|shimmer|blocks?|pickaxe|tiles?|crafting|equip|right.click|left.click)\b",O);
     internal static bool Unsafe(string eng,string ko){
         if(NoShop.IsMatch(ko) || Patterns.IsMatch(ko,@"[\u3400-\u9fff].{0,15}[\u3400-\u9fff]"))return true;

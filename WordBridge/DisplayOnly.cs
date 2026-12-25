@@ -14,10 +14,18 @@ public sealed class DisplayOnly : GlobalItem {
     // fragments produced by our catalog are eligible. Keep the number format,
     // order and optional damage preview in parentheses exactly as supplied.
     static readonly Regex DamageLine=new(@"\A(?<n>[0-9]{1,10}(?:[.,][0-9]{1,5})?)(?<sc>% 비례 ·)? 최고 피해 계열 기준(?<tail> \(-?[0-9]{1,10}\))?\z",RegexOptions.CultureInvariant);
-    public override bool AppliesToEntity(Item entity,bool lateInstantiation) =>
-        lateInstantiation && (entity.ModItem?.Mod.Name=="FargowiltasSouls" || entity.ModItem?.FullName is "Fargowiltas/SkeletonMerchant" or "CalamityMod/OverloadedSludge" or "CalamityHunt/OverloadedSludge");
+    public override bool AppliesToEntity(Item entity,bool lateInstantiation) {
+        if(!lateInstantiation || entity.ModItem is not ModItem source)return false;
+        if(source.Mod.Name=="FargowiltasSouls")return true;
+        if(source.Mod.Name=="CalamityEntropy")return EntropyPrefixTitle.Original(source.Name)!=null;
+        return source.FullName is "Fargowiltas/SkeletonMerchant" or "CalamityMod/OverloadedSludge" or "CalamityHunt/OverloadedSludge";
+    }
     public override void ModifyTooltips(Item item,List<TooltipLine> tooltips){
         if(Main.dedServ||Hangul.Target!="ko"||Language.ActiveCulture.Name!="en-US")return;
+        if(item.ModItem?.Mod.Name=="CalamityEntropy"){
+            EntropyPrefixTitle.Apply(item,tooltips);
+            return;
+        }
         string name=item.ModItem?.FullName;
         foreach(var line in tooltips){
             if(line.Mod=="FargowiltasSouls" && line.Name=="FargowiltasSouls:DamageTooltip" && line.Text is {Length:>0 and <96}){

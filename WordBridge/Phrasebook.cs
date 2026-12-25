@@ -128,7 +128,7 @@ Place items in nearby chests=주변 상자에 아이템 넣기|Chest Loot Change
 Ammo Chain=탄약 순서|Add Ammo Chain=탄약 순서 추가|You have no Ammo Chain for now, add one first=등록된 탄약 순서가 없습니다. 먼저 순서를 추가하세요
 Click to deactivate=클릭하여 비활성화|Click to activate=클릭하여 활성화|Click to quickly return to the main menu=클릭하여 메인 메뉴로 돌아가기|Show recipes disabled by Mods=모드가 비활성화한 제작법 표시
 Showing recipes added by '{0}'='{0}'에서 추가한 제작법 표시|No togglable effects equipped!=장착한 효과 중 전환할 수 있는 효과가 없습니다!|Toggle Favorited Recipes Window=즐겨찾는 제작법 창 전환
-{0}% of books found!=책 발견률 {0}%!|No Issues Detected! ✓=문제가 발견되지 않았습니다! ✓|Local Mods (Not From Workshop)=로컬 모드 (창작마당 외부)|Main Menu=메인 메뉴
+{0}% of books found!=책 발견율 {0}%!|No Issues Detected! ✓=문제가 발견되지 않았습니다! ✓|Local Mods (Not From Workshop)=로컬 모드 (창작마당 외부)|Main Menu=메인 메뉴
 Eternity Mode is enabled=이터니티 모드가 활성화되었습니다|Eternity Mode is disabled=이터니티 모드가 비활성화되었습니다|Eternity Mode=이터니티 모드|Expert Mode=전문가 모드|Master Mode=마스터 모드
 Calamity Style=칼라미티 스타일|Adrenaline=아드레날린|Nanomachines=나노 기계|Rage=분노|Current Charge=현재 충전량|Defense Damage=방어력 피해|Stealth=은신|{0} Mode={0} 모드
 Active=활성|Not active=비활성|Revengeance=리벤전스|Death=죽음|Malice=악의|Segments=몸체 마디|Creepers=크리퍼|Hands=손|Arms=팔|Guns=총기|Cannons=대포|Dark Energy=암흑 에너지|Body Parts=신체 부위

@@ -85,6 +85,7 @@ public sealed partial class Hangul : ModSystem
     bool dirty,tooltipDirty;
     long lastTooltip;
     bool coreKorean;
+    FablesDialogue fables;
     static readonly MethodInfo Invalidate=typeof(Terraria.UI.ItemTooltip).GetMethod("InvalidateTooltips",BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic);
     void RefreshTooltips(){
         if(!tooltipDirty)return;
@@ -128,7 +129,9 @@ public sealed partial class Hangul : ModSystem
                     if(t.Key.Contains("Tooltip",StringComparison.Ordinal)||t.Key.StartsWith("ItemName.",StringComparison.Ordinal))
                         tooltipDirty=true; }
                 catch { continue; }
-                if((i&15)==15 && Stopwatch.GetElapsedTime(begin).TotalMilliseconds>=0.65)break;
+                bool dialogue=fables!=null && t.Key.StartsWith(FablesDialogue.Prefix,StringComparison.Ordinal);
+                if(dialogue)fables.Refresh(original);
+                if((dialogue || (i&15)==15) && Stopwatch.GetElapsedTime(begin).TotalMilliseconds>=0.65)break;
             }
             // ItemTooltip은 이전 문자열의 줄 배열을 별도로 저장한다. 프레임마다 비우지 않는다.
             if(tooltipDirty && (ready.IsEmpty && worker?.IsAlive!=true || Stopwatch.GetElapsedTime(lastTooltip).TotalMilliseconds>=750))
@@ -146,6 +149,7 @@ public sealed partial class Hangul : ModSystem
     void Start() {
         lastRefresh=Stopwatch.GetTimestamp();
         lang=Target;
+        fables=lang=="ko"?FablesDialogue.Bind(s=>Mod.Logger.Warn(s)):null;
         var options=ModContent.GetInstance<Options>();
         speed=options.DuringPlay;
         int cores=Environment.ProcessorCount;
@@ -202,7 +206,12 @@ public sealed partial class Hangul : ModSystem
         LiveItemCaptions.Session=null;
         ready.Clear();
         ReleaseCombinations();
-        foreach(var (t,pair) in owned)try{if(t.Value==pair.After)Set(t,pair.Before);}catch{}
+        foreach(var (t,pair) in owned)try{
+            if(t.Value!=pair.After)continue;
+            Set(t,pair.Before);
+            if(!stopped && fables!=null && t.Key.StartsWith(FablesDialogue.Prefix,StringComparison.Ordinal))fables.Refresh(t);
+        }catch{}
+        fables=null;
         if(owned.Count>0) {
             try{Rebind?.Invoke(LanguageManager.Instance,null);}catch{}
             tooltipDirty=true; RefreshTooltips();

@@ -1,6 +1,34 @@
 # 말다리 | WordBridge | 模组翻译 · 변경사항 · Changelog · 更新日志
 
-[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) · [v0.8.4](https://github.com/MiN-lab-all/WordBridge/releases/tag/v0.8.4) · [v0.8.2 → v0.8.4](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.2...v0.8.4)
+[Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) · [정식 배포판 · Latest release · 最新正式版](https://github.com/MiN-lab-all/WordBridge/releases/latest) · [v0.8.4 → main](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.4...main)
+
+## 0.8.5
+
+[0.8.5 소스 · Source · 源码](https://github.com/MiN-lab-all/WordBridge/tree/main/WordBridge) · [빌드 방법 · Build · 编译方法](https://github.com/MiN-lab-all/WordBridge#build)
+
+### 한국어
+
+- Calamity Fables 0.1.25에서 노틸러스 경의 선택지만 번역되고 대사는 영어로 남던 문제를 고쳤습니다. 확인한 빌드에서 대사 61개와 선택지 13개를 대조하고, 글자가 흔들리는 연출을 유지했습니다.
+- Call of Void 4.3에서 ‘룬스톤 - 위장’의 이름이 검은색일 때 밝은 회색으로 표시합니다. 능력치와 사용법의 색은 유지합니다. 번역 전에 영문 이름이 저장된 접두사 아이템 23종도 현재 번역을 표시합니다.
+- 칼라미티와 파르고 소울을 함께 사용할 때 ‘방어의 붉은 조각’ 등에서 방어력 표기가 깨지던 문제를 고쳤습니다. 영원 모드의 수치 보정을 반영하며 실제 능력치는 바뀌지 않습니다.
+- 19개 모드에서 한국어 문구 207개를 다듬었습니다. 오탈자와 띄어쓰기를 고치고, 일부 설정과 배너에 표시되는 이름을 해당 아이템과 적의 이름에 맞췄습니다.
+- 기존 구독자는 다시 구독할 필요가 없습니다. 수동 설치 시 게임을 종료하고 `WordBridge.tmod`만 교체하세요. 설정과 개인 사전, 캐시는 유지하고 업데이트 후 모드를 다시 불러오세요.
+
+### English
+
+- Calamity Fables 0.1.25 now refreshes the Korean text of Sir Nautilus’s dialogue along with the choices. We checked 61 dialogue entries and 13 choices on the supported build and preserved the text shake effect.
+- In Call of Void 4.3, Rune Stone - Camouflage now uses light gray for a pure black title. Stat and usage colors stay intact. All 23 supported prefix items now pick up Korean names even if the mod stored their English names before translation.
+- Fixed corrupted Korean defense text when Calamity and Fargo’s Souls are enabled together. Tooltips now reflect the Eternity Mode adjustment without changing gameplay stats.
+- Edited 207 Korean entries across 19 mods, correcting typos and spacing and matching names in settings and banners to the corresponding items and enemies.
+- Keep your Workshop subscription, settings, personal dictionaries and cache. For manual updates, close the game and replace only `WordBridge.tmod`. Reload mods after updating.
+
+### 简体中文
+
+- 修复了 Calamity Fables 0.1.25 中与 Sir Nautilus 对话时只有选项显示韩语的问题。在已验证的版本中核对了 61 条对话和 13 个选项，并保留了文字抖动效果。
+- Call of Void 4.3 中的 Rune Stone - Camouflage 原本为纯黑色的名称现以浅灰色显示，属性和使用说明的颜色保持不变。即使模组在翻译前已保存了英文名，支持的 23 种词缀物品也会显示当前韩语译名。
+- 修复了同时启用 Calamity 和 Fargo’s Souls 时防御力词缀的韩语文字异常。说明会反映永恒模式调整后的数值，实际属性保持不变。
+- 润色了 19 个模组中的 207 条韩语文本，修正了错别字和空格，并将部分设置和旗帜中的名称与对应物品和敌人的名称统一。
+- 已订阅的玩家无需重新订阅。手动更新时请先退出游戏，只替换 `WordBridge.tmod`。保留设置、个人词典和缓存，更新后重新加载模组即可。
 
 ## 0.8.4
 

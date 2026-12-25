@@ -109,7 +109,10 @@ internal sealed class ItemReferenceScanner
     bool ItemHeading(string line,int position,int n,out ItemMention mention)
     {
         mention=null;
-        if(line.Length>250 || !line.AsSpan().TrimStart().StartsWith("[i",StringComparison.OrdinalIgnoreCase))return false;
+        if(line.Length>250)return false;
+        var lead=line.AsSpan().TrimStart();
+        if(!lead.StartsWith("[i",StringComparison.OrdinalIgnoreCase) &&
+           !lead.StartsWith("[centeritem:",StringComparison.OrdinalIgnoreCase))return false;
         var match=Heading.Match(line);
         if(!match.Success || names.Icon(match.Groups["id"].Value) is not string itemKey ||
            !names.ByKey.TryGetValue(itemKey,out var label))return false;
@@ -124,7 +127,20 @@ internal sealed class ItemReferenceScanner
     internal List<ItemMention> Find(Entry e)
     {
         var source=e.Text;
-        if(source is not {Length:>=2 and <=4096} || !Caption(e.Key) || SourceRules.Control.IsMatch(e.Key) ||
+        if(source is not {Length:>=2 and <=4096})return null;
+        if(!Caption(e.Key)){
+            // A config icon can be decorative. Only bind a complete, single
+            // label whose English text matches the registered item by ID.
+            if(e.Key.Length>240 || !e.Key.EndsWith(".Label",StringComparison.Ordinal) ||
+                !e.Key.StartsWith("Mods.",StringComparison.Ordinal) ||
+                e.Key.StartsWith("Mods.WordBridge.",StringComparison.Ordinal) ||
+                !e.Key.Contains(".Configs.",StringComparison.Ordinal) ||
+                SourceRules.Control.IsMatch(e.Key) || SourceRules.Korean.IsMatch(source) ||
+                !ItemHeading(source,0,0,out var caption) ||
+                !caption.Text.Equals(caption.Candidates[0].English,StringComparison.OrdinalIgnoreCase))return null;
+            return new(){caption};
+        }
+        if(SourceRules.Control.IsMatch(e.Key) ||
             source.TrimStart().StartsWith('/') || source.Contains("://",StringComparison.Ordinal) ||
             SourceRules.Korean.IsMatch(source) || names.ByKey.ContainsKey(e.Key))return null;
         string owner=ItemLabel.Mod(e.Key);

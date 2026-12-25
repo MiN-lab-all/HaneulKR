@@ -38,7 +38,9 @@ internal sealed class TranslateText : ITextTranslator
     private static readonly Regex Value = new(@"(?<!\w)[+-]?\d+(?:[.]\d+)?%?|\d+(?:[.]\d+)?%?|%",Opt);
     private static readonly Regex OtherScript = new(@"[\u00c0-\u02af\u0370-\u052f\u0590-\u1fff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]",Opt);
     private static readonly Regex LooksLikeName = new(@"^[A-Z][a-zA-Z'’\-]*(?: [A-Z][a-zA-Z'’\-]*){0,3}$",Opt);
-    private static readonly Regex KoJoin = new(@"(?<=[가-힣]) +(?:에게서|에서는|에게는|으로는|으로|에서|에게|이다|입니다|이었다|이라면|이고|이며|이라|이야|이죠|조차|까지|처럼|부터|보다|은|는|이(?! +(?:물건|제품|아이템|단어|곳|세상|세계|모드|장소|것|상자|게임|무기|사람|문장))|가|을|를|의|에|와|과|로|도|만)(?=$|[\s\p{P}])",Opt);
+    // In isolation 이 can introduce a noun, 가 and 와 can be commands, and 보다 can be a verb.
+    // Preserve their word boundaries. BoundReference handles explicit item markers separately.
+    private static readonly Regex KoJoin = new(@"(?<=[가-힣]) +(?:에게서|에서는|에게는|으로는|으로|에서|에게|이다|입니다|이었다|이라면|이고|이며|이라|이야|이죠|조차|까지|처럼|부터|은|는|을|를|의|에|과|로|도|만)(?=$|[\s\p{P}])",Opt);
     private static readonly Regex Noisy = new(@"<[^>]*>|[\[\]{}\r\n\\\u0000-\u001f\uFFFD▁]|(?:https?://|www\.)",Opt);
     private static readonly Regex Metric = new(@"^(.+?)\s*:\s+(.+)$",Opt);
     private static readonly Regex Spaces = new(@"\s+",Opt);
@@ -356,7 +358,7 @@ internal sealed class TranslateText : ITextTranslator
             if(prompt.Contains("item",StringComparison.OrdinalIgnoreCase))
                 answer=answer.Replace("이 제품","이 아이템").Replace("이 상품","이 아이템");
             answer=Phrasebook.Polish(prompt,answer);
-            answer=KoJoin.Replace(answer,m=>m.Value.Trim()=="이" && m.Index>0 && "는은를을의와과".Contains(answer[m.Index-1])?m.Value:m.Value.TrimStart());
+            answer=KoJoin.Replace(answer,m=>m.Value.TrimStart());
             answer=Patterns.Replace(answer,@"(?<=[가-힣]) +([,\.!?])","$1");
         }
         foreach(var item in replacements){

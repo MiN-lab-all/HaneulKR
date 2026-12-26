@@ -6,21 +6,23 @@
 <p align="center">
   <b><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900">Steam 창작마당 · Workshop · 创意工坊</a></b> &nbsp;·&nbsp;
   <b><a href="https://github.com/MiN-lab-all/WordBridge/releases/latest">정식 배포판 · Latest release · 最新正式版</a></b> &nbsp;·&nbsp;
-  <a href="https://github.com/MiN-lab-all/WordBridge/tree/main/WordBridge">0.8.5 source</a> &nbsp;·&nbsp;
+  <a href="https://github.com/MiN-lab-all/WordBridge/tree/main/WordBridge">0.8.6 source</a> &nbsp;·&nbsp;
   <a href="https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge-0.8.4-source.zip">Models from v0.8.4</a>
 </p>
 
 <p align="center"><a href="#한국어">한국어</a> · <a href="#english">English</a> · <a href="#简体中文">简体中文</a> · <a href="#build">Build</a></p>
 
-<p align="center"><a href="CHANGELOG.md">0.8.5 변경사항 · Release notes · 更新日志</a></p>
+<p align="center"><a href="CHANGELOG.md">0.8.6 변경사항 · Release notes · 更新日志</a></p>
 
 ## 한국어
 
-**0.8.5 소스의 변경사항**
+**0.8.6 소스의 변경사항**
 
-설치 파일은 [정식 배포판](https://github.com/MiN-lab-all/WordBridge/releases/latest)에서 버전을 확인한 뒤 받으세요. 아래는 이 저장소의 0.8.5 소스 기준입니다.
+설치 파일은 [정식 배포판](https://github.com/MiN-lab-all/WordBridge/releases/latest)에서 버전을 확인한 뒤 받으세요. 아래는 이 저장소의 0.8.6 소스 기준입니다.
 
-노틸러스 경과 대화할 때 선택지와 함께 대사도 한국어로 표시됩니다. 확인한 Calamity Fables 0.1.25 빌드에 적용됩니다. Call of Void의 ‘룬스톤 - 위장’ 이름을 밝게 표시하고, 칼라미티와 파르고 소울을 함께 쓸 때 방어력 표기가 깨지던 문제를 고쳤습니다. 19개 모드에서 한국어 문구 207개도 다듬었습니다.
+Mod of Redemption에서 칼라비아가 차원문 앞에서 하는 말을 한글로 읽을 수 있습니다. 서로 말이 통하지 않는 장면이라 가딕어의 발음을 그대로 옮겼습니다. 관리인과 오메가 옵리터레이터를 포함해 말풍선 대사 25가지에 적용됩니다. 말다리 설정의 ‘Special UI / 코드 속 문구’를 켜 두세요.
+
+GitHub 0.8.4에서 업데이트하면 0.8.5의 노틸러스 경 대사, ‘룬스톤 - 위장’ 이름 색상, 방어력 표기 수정과 19개 모드의 한국어 문구 207개 개선도 함께 적용됩니다. 수동 설치 시 게임을 종료하고 WordBridge.tmod만 교체하세요.
 
 울프럼 세트 효과와 나팔총 설명에 소지품과 같은 **울프럼 금속 고철**이 표시됩니다. 모드를 추가하고 다시 불러오면 새 아이템 이름도 대조합니다. 모드 설정의 **한글 글꼴**에서 게임 내장 또는 맑은 고딕을 고르고 저장하세요. Windows에 맑은 고딕이 없으면 게임 내장 글꼴이 유지됩니다.
 
@@ -53,11 +55,13 @@
 
 ## English
 
-**Korean translation in the 0.8.5 source**
+**Korean translation in the 0.8.6 source**
 
-Check the version on the [latest release page](https://github.com/MiN-lab-all/WordBridge/releases/latest) before downloading. The notes below describe the 0.8.5 source.
+Check the version on the [latest release page](https://github.com/MiN-lab-all/WordBridge/releases/latest) before downloading. The notes below describe the 0.8.6 source.
 
-Korean dialogue for Sir Nautilus now refreshes with the choices on the tested Calamity Fables 0.1.25 build. Rune Stone - Camouflage in Call of Void is easier to read. Fixed garbled Korean defense tooltips with Calamity and Fargo’s Souls and revised 207 Korean entries across 19 mods.
+In Mod of Redemption, Calavia’s words at the portal now appear in Hangul. The Korean text preserves the sound of Gathic because the characters do not yet understand each other. This update covers 25 dialogue variants, including lines from the Janitor and Omega Obliterator. Keep Special UI enabled for these lines.
+
+Upgrading from GitHub v0.8.4 also includes the 0.8.5 fixes for Sir Nautilus’s dialogue, the color of the Rune Stone - Camouflage title, Korean defense text and 207 Korean entries across 19 mods. For a manual update, close the game and replace only WordBridge.tmod.
 
 Korean tooltips and set bonuses now use the names shown in your inventory. WordBridge checks item references on every reload, including new mods. Choose the built-in Korean font or Malgun Gothic in Mod Configuration and save. The built-in font remains in use if Malgun Gothic is unavailable on Windows.
 
@@ -82,11 +86,13 @@ WordBridge translates registered English mod text. Korean also covers parts of T
 
 ## 简体中文
 
-**0.8.5 源码中的韩语翻译更新**
+**0.8.6 源码中的韩语翻译更新**
 
-下载前请在[最新正式版页面](https://github.com/MiN-lab-all/WordBridge/releases/latest)确认版本。以下说明对应仓库中的 0.8.5 源码。
+下载前请在[最新正式版页面](https://github.com/MiN-lab-all/WordBridge/releases/latest)确认版本。以下说明对应仓库中的 0.8.6 源码。
 
-韩语模式下，已验证版本的 Calamity Fables 0.1.25 中，Sir Nautilus 的对话正文会与选项一起显示为韩语。改善了 Call of Void 中 Rune Stone - Camouflage 名称的可读性，修复了同时启用 Calamity 和 Fargo’s Souls 时防御力词缀的文字异常，并润色了 19 个模组中的 207 条韩语文本。
+在 Mod of Redemption 中，选择韩语后，传送门前卡拉维娅（Calavia）的台词会用韩文字母标出读音，保留双方尚未能听懂彼此语言的剧情设定。此次共处理 25 种对话气泡文本，涵盖清洁机器人和 Omega Obliterator 的台词。请保持 Special UI 开启。
+
+从 GitHub v0.8.4 升级时，还会一并获得 0.8.5 的修复，包括 Sir Nautilus 的对话、Rune Stone - Camouflage 的名称颜色、防御力文字，以及 19 个模组中 207 条韩语文本的修订。手动更新时，请先退出游戏，再替换 WordBridge.tmod 即可。
 
 韩语模式下，套装效果和物品说明中的名称与背包中的物品名称保持一致。每次重新加载时也会核对新增模组中的物品。韩文字体可在模组设置中选择内置字体或 Malgun Gothic，保存后生效。Windows 未安装该字体时使用内置字体。
 
@@ -115,11 +121,11 @@ English → 한국어 · 日本語 · 简体中文 · Español · Français · D
 
 ## Build
 
-**0.8.5를 빌드하려면 이 저장소의 소스에 0.8.4 전체 소스 ZIP의 <code>Models</code> 폴더만 추가하세요. 두 버전의 모델 파일 88개가 모두 동일합니다.**
-**自行编译 0.8.5 时，请将 0.8.4 完整源码包中的 <code>Models</code> 目录复制到本仓库的源码目录中。两个版本的 88 个模型文件完全相同。**
+**0.8.6를 빌드하려면 이 저장소의 소스에 0.8.4 전체 소스 ZIP의 <code>Models</code> 폴더만 추가하세요. 두 버전의 모델 파일 88개가 모두 동일합니다.**
+**自行编译 0.8.6 时，请将 0.8.4 完整源码包中的 <code>Models</code> 目录复制到本仓库的源码目录中。两个版本的 88 个模型文件完全相同。**
 
 1. [Download this repository](https://github.com/MiN-lab-all/WordBridge/archive/refs/heads/main.zip) and extract the <code>WordBridge</code> directory into tModLoader’s <code>ModSources</code> directory.
-2. Copy only the <code>WordBridge/Models</code> directory from the [v0.8.4 full source archive](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge-0.8.4-source.zip) into your extracted <code>WordBridge</code> directory. All 88 model files match v0.8.5.
+2. Copy only the <code>WordBridge/Models</code> directory from the [v0.8.4 full source archive](https://github.com/MiN-lab-all/WordBridge/releases/download/v0.8.4/WordBridge-0.8.4-source.zip) into your extracted <code>WordBridge</code> directory. All 88 model files match v0.8.6.
 3. With a working tModLoader development setup, open **Workshop → Develop Mods** and use **Build + Reload**.
 
 Tested on Windows x64 with tModLoader 2026.10.3.1 and Terraria 1.4.4.9. Client only.

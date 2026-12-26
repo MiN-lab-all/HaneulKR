@@ -2,9 +2,37 @@
 
 [Steam 창작마당 · Workshop · 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860829900) · [정식 배포판 · Latest release · 最新正式版](https://github.com/MiN-lab-all/WordBridge/releases/latest) · [v0.8.4 → main](https://github.com/MiN-lab-all/WordBridge/compare/v0.8.4...main)
 
+## 0.8.6
+
+[0.8.6 소스 · Source · 源码](https://github.com/MiN-lab-all/WordBridge/tree/main/WordBridge) · [빌드 방법 · Build · 编译方法](https://github.com/MiN-lab-all/WordBridge#build)
+
+### 한국어
+
+- Mod of Redemption의 지하 차원문에서 만나는 칼라비아의 대사 7개를 한글로 표기합니다. 첫 만남과 재도전, 전투 이탈, 방패가 부서지는 순간에 적용됩니다. 서로 말이 통하지 않는 장면에서는 가딕어를 소리대로 옮겼습니다. 마지막 대사는 “... 타 바두를로 예.”로 표시됩니다.
+- 관리인의 반응과 대걸레 관련 대사, 오메가 옵리터레이터의 광선 공격 대사를 포함해 말풍선 문구 25가지에 적용됩니다. 감시자가 떠나며 전하는 감사 인사도 따로 다듬었습니다.
+- 글자가 나타나는 속도와 중간에 쉬는 시간, 표정과 전투 시작 시점을 유지합니다. NPC 대사를 채팅창에도 표시하도록 설정한 경우 같은 문구가 나옵니다. 플레이어 채팅에는 적용되지 않습니다.
+- 확인한 Mod of Redemption 0.8.0.5040과 0.8.0.5060 빌드에서 특수 문구와 이미지 자막이 다시 표시됩니다. 전용 한글 패치가 번역을 맡고 있으면 중복 적용을 피합니다.
+- 기존 구독자는 다시 구독하거나 캐시를 지울 필요가 없습니다. 게임 언어를 English로, 말다리 번역 언어를 한국어로 설정한 뒤 ‘Special UI / 코드 속 문구’를 켜고 모드를 다시 불러오세요.
+
+### English
+
+- Added Korean text for seven Calavia lines in Mod of Redemption, covering the first encounter at the underground portal, a rematch, retreat and shield break. While the characters cannot understand one another, Hangul conveys the sound of Gathic. The last line reads “... 타 바두를로 예.”
+- The 25 bubble variants include those seven lines, the Janitor’s reactions and mop dialogue, and Omega Obliterator’s beam attack callout. The Warden’s farewell was revised separately.
+- Text speed, pauses, expressions and combat timing are preserved. If you enable NPC dialogue in chat, the same text appears there. Player chat is unaffected.
+- Restored special text and image captions on the verified Mod of Redemption 0.8.0.5040 and 0.8.0.5060 builds. WordBridge skips overlapping hooks when it detects a dedicated translation for the mod.
+- Keep your subscription and cache. To see the new Korean dialogue, set the game to English, select Korean in WordBridge, enable Special UI and reload mods.
+
+### 简体中文
+
+- 为 Mod of Redemption 中卡拉维娅（Calavia）的 7 句台词添加了韩语显示，涵盖地下传送门前的初次相遇、再次挑战、脱离战斗和盾牌破碎。双方尚未能听懂彼此语言时，用韩文字母标出 Gathic 的读音。最后一句显示为“... 타 바두를로 예.”。
+- 本次共处理 25 种对话气泡文本，包括上述 7 句、清洁机器人的反应及拖把相关对话，以及 Omega Obliterator 发射光束时的台词。另行润色了守卫离开时的致谢。
+- 保留逐字显示速度、停顿、表情和战斗开始时机。若开启在聊天框中显示 NPC 对话的选项，两处文字保持一致。玩家聊天不受影响。
+- 恢复了已验证的 Mod of Redemption 0.8.0.5040 和 0.8.0.5060 版本的特殊文本与图片字幕。检测到对应的专用翻译模组时，会跳过重复处理。
+- 已订阅的玩家无需重新订阅或清除缓存。要查看新增的韩语对话，请将游戏语言设为 English，在 WordBridge 中选择韩语，开启 Special UI 并重新加载模组。
+
 ## 0.8.5
 
-[0.8.5 소스 · Source · 源码](https://github.com/MiN-lab-all/WordBridge/tree/main/WordBridge) · [빌드 방법 · Build · 编译方法](https://github.com/MiN-lab-all/WordBridge#build)
+[0.8.5 소스 · Source · 源码](https://github.com/MiN-lab-all/WordBridge/tree/c768409a786a7c914dc4194013e2d259d8b6ae01/WordBridge) · [빌드 방법 · Build · 编译方法](https://github.com/MiN-lab-all/WordBridge#build)
 
 ### 한국어
 

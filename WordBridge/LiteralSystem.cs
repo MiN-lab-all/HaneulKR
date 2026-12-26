@@ -13,7 +13,7 @@ namespace WordBridge;
 
 // 표적은 로컬에서 직접 확인한 UI 문구에 한정한다. 전체 문자열, 입력, 채팅 및 저장 데이터를 가로채지 않는다.
 // 빌드 ID, 선언 타입/메서드, 릴리스 버전, 원문 해시, 출현 횟수 중 하나라도 다르면 해당 메서드 전체를 건너뛴다.
-public sealed class LiteralSystem : ModSystem
+public sealed partial class LiteralSystem : ModSystem
 {
     public override bool IsLoadingEnabled(Mod mod) => !PreviousInstall.Active;
     private sealed record Line(string Digest, string Korean, string Japanese, int Count);
@@ -101,9 +101,30 @@ public sealed class LiteralSystem : ModSystem
                     Mod.Logger.Warn($"Literal skipped {profile.ModName}/{site.MethodName} ({error.GetType().Name})");
                 }
             }
+            // Same profile, language and other-patch gates as the other literal UI sites.
+            if (profile.ModName == "Redemption" && language == "ko")
+            {
+                try
+                {
+                    var bubbles = new RedemptionBubbles(target.Code);
+                    if (bubbles.Install())
+                    {
+                        ++edits;
+                        ++methods;
+                        if (bubbles.InstallEcho()) { ++edits; ++methods; }
+                        else ++skipped;
+                    }
+                    else ++skipped;
+                }
+                catch (Exception ex)
+                {
+                    ++failed;
+                    Mod.Logger.Warn($"Redemption bubble formatter unavailable ({ex.GetType().Name})");
+                }
+            }
             // Only the verified client formatter sees the shorter line. The dialogue
             // instance keeps all original typewriter frames and its end trigger.
-            if (profile.ModName == "Redemption" && (profile.Version is "0.8.0.5010" or "0.8.0.5020" or "0.8.0.5030") && language == "ko")
+            if (profile.ModName == "Redemption" && profile.Version != "0.8.0.5000" && language == "ko")
             {
                 try
                 {
@@ -325,10 +346,10 @@ public sealed class LiteralSystem : ModSystem
             new Target(0x060093AF, "Redemption.Globals.SludgeSpoonCondition", "GetConditionDescription", new Line[] {
                 new Line("DCD8450ED5AF371FF88743A9A10FCDEFF08CDE9AF704754BA036741DEB015863", "다른 점액 덩어리를 흡수한 수에 따라 드롭 확률 증가", "ほかのスライムを吸収した数に応じてドロップ率が上昇", 1) }),
         });
-        // The inspected 5010, 5020 and 5030 share sites. Keep the 5000 line digests
+        // The inspected builds from 5010 onward share these sites. Keep the 5000 line digests
         // and method identities, with an explicit token map, never an offset.
         if (ModLoader.TryGetMod("Redemption", out var installed) &&
-            (installed.Version.ToString() is "0.8.0.5010" or "0.8.0.5020" or "0.8.0.5030"))
+            (installed.Version.ToString() is "0.8.0.5010" or "0.8.0.5020" or "0.8.0.5030" or "0.8.0.5040" or "0.8.0.5060"))
         {
             redemption = redemption with
             {
@@ -569,6 +590,8 @@ public sealed class LiteralSystem : ModSystem
                 }).Where(site => site.Token != 0).ToArray()
             };
         }
+        else if (redemption.Version == "0.8.0.5010" && installed?.Version.ToString() is "0.8.0.5040" or "0.8.0.5060")
+            redemption = NewRedemptionProfile(redemption, installed.Version.ToString());
         yield return redemption;
         yield return new Profile("DragonLens", "2.2", new Guid("6ab97438-5b21-4c10-aad9-cce84c150581"), new string[] { "DragonLensKR" }, new Target[]
         {

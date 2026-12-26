@@ -48,7 +48,8 @@ public sealed class ImageCaptions : ModSystem
         (mod.Version.ToString() == "0.8.0.5020" &&
          mod.Code?.ManifestModule.ModuleVersionId == new Guid("316e2469-cbf2-4b69-8e3e-79e25e026d4e")) ||
         (mod.Version.ToString() == "0.8.0.5030" &&
-         mod.Code?.ManifestModule.ModuleVersionId == new Guid("19f4dff0-d6f3-43df-ac8a-2345ef6f1c52"));
+         mod.Code?.ManifestModule.ModuleVersionId == new Guid("19f4dff0-d6f3-43df-ac8a-2345ef6f1c52")) ||
+        LiteralSystem.VerifiedRedemptionLayout(mod.Version.ToString(), mod.Code?.ManifestModule.ModuleVersionId);
 
     internal static bool Known(string name) =>
         Enabled && Layouts.TryGetValue(name, out var layout) && ModLoader.TryGetMod(name, out var mod) &&
